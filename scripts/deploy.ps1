@@ -35,7 +35,7 @@ function Wait-Rpc {
   while ($true) {
     try {
       $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 $statusUrl
-      if ($r.StatusCode -eq 200) { if ($shown) { Write-Host " up!"; [console]::beep(880, 400) }; return }
+      if ($r.StatusCode -eq 200 -and $r.Content -match '"catching_up":\s*false') { if ($shown) { Write-Host " up!"; [console]::beep(880, 400) }; return }
     } catch {}
     if (-not $shown) { Write-Host -NoNewline "Waiting for the testnet server (checking every 15 seconds)"; $shown = $true }
     Write-Host -NoNewline "."
