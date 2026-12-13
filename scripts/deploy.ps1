@@ -28,8 +28,13 @@ if ($WithTestBots) {
     $pkgs += @{ path = "r/$Address/bots/$b"; gas = 40000000 }
   }
 }
-Write-Host "Balance before:"
-gnokey query "bank/balances/$Address" -remote $Remote
+function Get-Ugnot {
+  $out = gnokey query "bank/balances/$Address" -remote $Remote | Out-String
+  if ($out -match '"(\d+)ugnot"') { return [int64]$Matches[1] }
+  return -1
+}
+$bal = Get-Ugnot
+Write-Host "Balance before: $bal ugnot"
 foreach ($p in $pkgs) {
   if ($Skip -contains ($p.path -split "/")[-1]) { Write-Host "Skipping gno.land/$($p.path)"; continue }
   $dir = Join-Path $root ($p.path -replace "/", "\")
@@ -39,8 +44,22 @@ foreach ($p in $pkgs) {
   gnokey maketx addpkg -pkgpath "gno.land/$($p.path)" -pkgdir $dir `
     -gas-fee "$($fee)ugnot" -gas-wanted $p.gas -broadcast `
     -chainid $Chain -remote $Remote $Key
-  if ($LASTEXITCODE -ne 0) { Write-Host "Stopped: that package failed. Nothing after it was sent."; exit 1 }
+  if ($LASTEXITCODE -ne 0) {
+    # A slow server can time out waiting for the block even though the
+    # transaction went in. If the fee left the wallet, it was sent.
+    Write-Host "No confirmation from the server. Checking whether it was sent anyway..."
+    Start-Sleep -Seconds 20
+    $now = Get-Ugnot
+    if ($bal -gt 0 -and $now -ge 0 -and $now -lt $bal) {
+      Write-Host "It was sent: the balance went down by $($bal - $now) ugnot. Carrying on."
+    } else {
+      Write-Host "Stopped: that package was not sent. Nothing after it was sent."
+      Write-Host "To resume later, add -Skip with the names already sent, e.g. -Skip trails"
+      exit 1
+    }
+  }
   Start-Sleep -Seconds 6
+  $bal = Get-Ugnot
 }
 Write-Host ""
 Write-Host "Balance after:"
