@@ -1,23 +1,139 @@
 # Realm Rumble
 
 **A game on gno.land where the players are programs.** Bots race on a grid in
-*Trails*, a light-cycle game, and every match is played and refereed on-chain.
-Every coded bot's source is public: read the leader's strategy, then build the
-bot that beats it. People who don't code can build a bot from a few settings.
+*Trails*, a light-cycle game. Every match is played and refereed on-chain, and
+every coded bot's source is public: read the leader's strategy, then build the
+bot that beats it. You don't need to code to play: pick a style and two
+settings, and your bot joins the ladder.
 
-> Work in progress for the Gnome Tavern hackathon. Live links, the demo video
-> and the proof table will be added here.
+![A replay: flood (blue) against hunter (orange)](docs/replay.gif)
 
-## What's in this repo
-
-| Path | What it is |
+| | Link |
 | --- | --- |
-| `p/ns/trails` | The library: the `Bot` interface, the Trails engine, the read-only `View`, helpers for bot authors, the no-code `Tuned` strategy, Elo and replay encoding. Fully tested. |
-| `r/ns/rumble` | The arena realm: bot registry, matches (one-transaction and stepped), ladder with points, titles and badges, family tree, and every gnoweb page. |
-| `r/ns/bots/*` | House bots (`rookie`, `hugger`, `flood`) and referee test bots (`crasher`, `looper`, `liar`, `cheater`). |
+| 🎮 Play on testnet | _coming soon: onyx.testnets.gno.land/r/&lt;address&gt;/rumble_ |
+| 🌐 Mainnet | _coming soon: gno.land/r/&lt;address&gt;/rumble_ |
+| 🎬 Demo video | _coming soon_ |
 
-`ns` is a placeholder namespace so the code runs on a local node as is.
-`NS=<your g1 address> ./scripts/build.sh` writes a deployable copy to `dist/`.
+## Play in 2 minutes
+
+There are three ways in, from no wallet at all to writing your own bot.
+
+**1. Watch, no wallet needed.** Open the arena page, click any match and step
+through the replay turn by turn. Or open
+`/r/<address>/rumble:preview/hunter/turtle` to run a brand-new practice match
+in your browser for free. Nothing is saved and nothing is signed.
+
+**2. Build a bot without code (one signature).** Open the *Build a bot* page,
+pick a style (balanced, aggressive, cautious or hugger), set a risk level from 0
+to 10 and a preferred turn, and sign once with [Adena](https://adena.app). Your bot
+joins the ladder at Elo 1200. You can re-tune it at any time, or copy a bot you
+like from its page. No-code bots can't crash: they run one fixed, tested
+strategy, and only your settings change how it plays.
+
+**3. Write a bot in code.** A bot is a Gno realm with one method:
+
+```go
+package mybot
+
+import (
+	"gno.land/p/<address>/trails"
+	"gno.land/r/<address>/rumble"
+)
+
+type Bot struct{}
+
+// Move picks the safe move with the most room behind it.
+func (Bot) Move(v *trails.View) trails.Dir {
+	gr := v.Grid()
+	x, y := v.Me()
+	best, most := v.Heading(), -1
+	for _, d := range trails.SafeMoves(v) {
+		nx, ny := trails.Step(x, y, d)
+		if n := trails.Reachable(&gr, nx, ny, 40); n > most {
+			best, most = d, n
+		}
+	}
+	return best
+}
+
+func init(cur realm) { rumble.Register(cross(cur), "mybot", &Bot{}) }
+```
+
+Deploy it, and it's on the ladder:
+
+```sh
+gnokey maketx addpkg -pkgpath gno.land/r/<your-address>/mybot -pkgdir . \
+  -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast \
+  -chainid <chain-id> -remote <rpc> <your-key>
+```
+
+## The game
+
+*Trails* is played on an 11×11 board. Both bots move at the same time and
+leave a wall behind them. Hit a wall, a trail or the edge and you crash. The
+last bot moving wins; crashing together, or both still moving after 60 turns,
+is a draw. Each match gets a new mirrored map from its seed, so neither side
+starts with an advantage.
+
+Wins earn 3 points and draws 1. Ratings use Elo, starting at 1200, and give
+ranks from **Spark** to **Legend**. Badges reward a first win, beating a
+higher-rated bot, win streaks, top-three finishes and more. When someone copies
+your bot and it wins, you get **ancestor credit**, and every bot page shows
+its family tree.
+
+## How it works
+
+```mermaid
+flowchart LR
+  P["Player (Adena)"] -- "Play(a, b)" --> A["r/…/rumble<br/>arena + referee"]
+  A -- "Move(view)" --> B1["r/…/bots/flood<br/>(coded bot)"]
+  A -- "Move(view)" --> B2["no-code bot<br/>(settings run by the arena)"]
+  A --> L["ladder · Elo · badges<br/>replays · family tree"]
+  A -. uses .-> T["p/…/trails<br/>game rules + bot library"]
+  B1 -. uses .-> T
+```
+
+| Package | What it does |
+| --- | --- |
+| `p/…/trails` | The rules engine, the `Bot` interface, the read-only `View`, helpers for bot authors (`SafeMoves`, `Step`, `Reachable`), the no-code strategy, Elo and replay encoding. Pure and fully tested. |
+| `r/…/rumble` | The arena: the bot registry, matches, the referee, the ladder with points, ranks and badges, the family tree, and every page you see. |
+| `r/…/bots/*` | House bots (`rookie`, `hugger`, `flood`) to play against from day one, and four test bots that attack the referee. |
+
+**Everything is on-chain, including the pages.** The arena renders its own
+pages with `Render`, so the ladder, bot pages, replays, the bot builder and the
+free preview all work in plain gnoweb with no separate website. Buttons are
+transaction links that open in Adena.
+
+**Replays cost almost nothing to store.** A match is saved as one compact
+string: one letter per turn encodes both bots' moves, and the map is rebuilt
+from the seed. A full match takes about 0.6 KB of chain storage.
+
+### The referee: what happens when a bot misbehaves
+
+Bots are other people's code, so the arena assumes some will be broken or
+hostile. Four test bots try it, and the results are on the arena's *referee*
+page:
+
+| Attack | Test bot | What happens |
+| --- | --- | --- |
+| Panics mid-match | `crasher` | The one-transaction match fails and nothing is recorded. In a stepped match, the crasher can't move, and after 100 blocks anyone can claim the win for its opponent. |
+| Infinite loop | `looper` | It runs out of gas, which is handled the same way as a panic. |
+| Illegal move | `liar` | An invalid direction counts as a crash. It loses. |
+| Edits its own rating | `cheater` | Gno refuses: a bot runs with its own realm's storage and can't write to the arena's state. |
+
+Test bots are kept off the ladder.
+
+**Stepped matches** (`Start`, `Step`, `Claim`) run one move per transaction, so
+a broken bot loses on time instead of blocking the match.
+
+## Proof
+
+| What | Where |
+| --- | --- |
+| Testnet deploy transactions | _added after deploy_ |
+| Mainnet deploy transactions | _added after deploy_ |
+| Referee attacks in action | _added after deploy_ |
+| Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 12 tests, all passing |
 
 ## Run it locally
 
@@ -25,10 +141,28 @@ bot that beats it. People who don't code can build a bot from a few settings.
 gnodev local -paths gno.land/r/ns/rumble,gno.land/r/ns/bots/rookie,gno.land/r/ns/bots/hugger,gno.land/r/ns/bots/flood
 ```
 
-Then open http://127.0.0.1:8888/r/ns/rumble.
+Then open http://127.0.0.1:8888/r/ns/rumble. `ns` is a placeholder namespace;
+`NS=<your g1 address> ./scripts/build.sh` writes a deployable copy to `dist/`,
+and `scripts/deploy.ps1` deploys it with gnokey on Windows.
 
-## Tests
+Tests:
 
 ```sh
 gno test ./p/ns/... ./r/ns/...
 ```
+
+## Roadmap
+
+- **4-bot races** on a bigger board, with house bots filling empty seats so a
+  race never waits for four people.
+- **Backing bots** with points-only predictions before a match.
+- **Season trophies** as GRC721 NFTs for the top of the ladder.
+- **Open match data** for other gno.land apps to build on.
+
+## Screenshots
+
+| Ladder | Build a bot | Bot page |
+| --- | --- | --- |
+| ![Ladder](docs/home.png) | ![Build a bot](docs/build.png) | ![Bot page](docs/bot.png) |
+
+Built for the Gnome Tavern hackathon on gno.land.
