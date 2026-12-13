@@ -130,7 +130,7 @@ a broken bot loses on time instead of blocking the match.
 
 | What | Where |
 | --- | --- |
-| Testnet deploy transactions | _added after deploy_ |
+| Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages submitted: [deploy record with tx hashes](docs/testnet-deploy.md) |
 | Mainnet deploy transactions | _added after deploy_ |
 | Referee attacks in action | _added after deploy_ |
 | Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 12 tests, all passing |

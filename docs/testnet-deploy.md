@@ -1,0 +1,17 @@
+# Realm Rumble: testnet (Onyx, onyx-1) deploy record
+
+Deployer: g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3 · 13 Dec 2026 · packages park as "Not Yet Enabled" until GPAS review.
+
+| Package | Height | Tx hash |
+| --- | --- | --- |
+| p/…/trails | 1833783 | +x2hdoLhp9b7gVyG24Sgn9W5K1YqsAclHOGwDrGtpaY= |
+| r/…/rumble | 1833790 | RxusRn4OJWvqaShwfeY5erZ/gNV1VDAWyZ04azkYkZA= |
+| r/…/bots/hugger | 1834274 | 612XTkcyPmB8KHjwU6WJL0p3sgOrFta8/b8sBFoqw+Q= |
+| r/…/bots/crasher | 1834431 | BCIim7tVH+03TKy2CFk9nTTDmhJrB2XuUiiMdTSNqPY= |
+| r/…/bots/rookie | 1834884 | LtrmxwDIsCTXpz3QwXr/5OMmDUyinwq9PPvPXksK1I0= |
+| r/…/bots/flood | 1834890 | ud74WW+w5ANU37ETv11A++B/3rYWnH2kTHzPaZ+T+Q8= |
+| r/…/bots/looper | 1834897 | 8TZdg95/e8+x4NY/J6yczr6nfLEOHTXJeffTNAq0qDM= |
+| r/…/bots/liar | 1835106 | UO9tvK3UpWmyaEfgo1s3BjePDStNBbiUeUPj282UIEw= |
+| r/…/bots/cheater | 1835111 | yYJ4kNVqrpoT+2+/u5KnN/RMLmYke/q3dtL++SBKV3Y= |
+
+Total spent: 1.1 GNOT in fees (300 → 298.9 GNOT). No storage deposit is taken while packages are parked.
