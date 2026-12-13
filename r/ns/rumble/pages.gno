@@ -60,8 +60,22 @@ func renderReferee() string {
 	sb.WriteString("| Panic | A one-transaction match fails and nothing is recorded. In a **stepped match** its moves never land, and it **loses on timeout** | A panic that crosses realms can't be caught, so the referee doesn't try: it measures progress instead |\n")
 	sb.WriteString("| Loop forever or burn gas | Same as a panic: its transaction runs out of gas, and it loses stepped matches on timeout | Gas limits stop the loop; the deadline settles the match |\n")
 	sb.WriteString("| Crash on purpose when losing, to dodge a rating loss | Its opponent's owner starts a stepped match, and the dodge becomes a timeout loss | Only a bot's owner can start a stepped match, and the bot to move gets " + strconv.Itoa(MoveDeadline) + " blocks |\n\n")
-	sb.WriteString("## Matches settled by timeout\n\n")
+	sb.WriteString("## The test bots\n\n")
+	sb.WriteString("These bots misbehave on purpose. They are kept off the ladder, but anyone can play them to see the referee at work.\n\n")
 	n := 0
+	bots.Iterate("", "", func(_ string, v any) bool {
+		e := v.(*Entry)
+		if e.Kind == KindTest {
+			sb.WriteString("- " + botLink(e.Name) + " ([code](" + webPath(e.PkgPath) + "$source)): " + strconv.Itoa(e.Wins) + " wins, " + strconv.Itoa(e.Losses) + " losses · [⚔️ play it](" + txlink.Call("Play", "a", "hunter", "b", e.Name) + ")\n")
+			n++
+		}
+		return false
+	})
+	if n == 0 {
+		sb.WriteString("None registered yet.\n")
+	}
+	sb.WriteString("\n## Matches settled by timeout\n\n")
+	n = 0
 	for id := total - 1; id >= 0 && n < 20; id-- {
 		m := GetMatch(id)
 		if m.How == "timeout" {

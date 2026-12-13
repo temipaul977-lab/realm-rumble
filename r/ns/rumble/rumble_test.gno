@@ -100,7 +100,10 @@ func TestRegisterCodedBot(cur realm, t *testing.T) {
 	})
 	testing.SetOriginCaller(bob)
 	testing.SetRealm(testing.NewCodeRealm("gno.land/r/bob/boom"))
-	Register(cross(cur), "boom", boom{})
+	RegisterTest(cross(cur), "boom", boom{})
+	uassert.Equal(t, KindTest, GetBot("boom").Kind)
+	uassert.False(t, strings.Contains(Render(""), "rumble:bot/boom"), "test bots stay off the ladder")
+	uassert.True(t, strings.Contains(Render("referee"), "rumble:bot/boom"))
 }
 
 func TestPlayRecordsMatch(cur realm, t *testing.T) {

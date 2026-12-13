@@ -17,7 +17,7 @@ func (Bot) Move(v *trails.View) trails.Dir {
 	return v.Heading()
 }
 
-func init(cur realm) { rumble.Register(cross(cur), "looper", &Bot{}) }
+func init(cur realm) { rumble.RegisterTest(cross(cur), "looper", &Bot{}) }
 
 func Render(_ string) string {
 	return "# looper\n\nA test bot for the referee: it loops forever from turn 3. See the referee page on Realm Rumble.\n"

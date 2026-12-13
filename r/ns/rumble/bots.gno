@@ -26,6 +26,7 @@ const (
 	KindCode  = "code"  // a realm that implements trails.Bot
 	KindTuned = "tuned" // a no-code bot: settings run by trails.Tuned
 	KindHouse = "house" // a no-code bot owned by this realm
+	KindTest  = "test"  // a coded bot that misbehaves on purpose, to test the referee
 )
 
 // MaxTunedPerOwner limits how many no-code bots one address can create.
@@ -65,6 +66,14 @@ var (
 // Each realm can register one bot.
 func Register(cur realm, name string, bot trails.Bot) {
 	registerCode(cur, name, bot, "")
+}
+
+// RegisterTest registers a bot that misbehaves on purpose, to show what the
+// referee does with it. It plays like any bot but is listed on the referee
+// page instead of the ladder.
+func RegisterTest(cur realm, name string, bot trails.Bot) {
+	registerCode(cur, name, bot, "")
+	mustBot(name).Kind = KindTest
 }
 
 // RegisterCopy is Register for a bot whose code started as a copy of another

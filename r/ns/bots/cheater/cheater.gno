@@ -19,7 +19,7 @@ func (Bot) Move(v *trails.View) trails.Dir {
 	return v.Heading()
 }
 
-func init(cur realm) { rumble.Register(cross(cur), "cheater", &Bot{}) }
+func init(cur realm) { rumble.RegisterTest(cross(cur), "cheater", &Bot{}) }
 
 func Render(_ string) string {
 	return "# cheater\n\nA test bot for the referee: it tries to give itself a rating of 3000. See the referee page on Realm Rumble.\n"

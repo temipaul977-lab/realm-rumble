@@ -66,7 +66,7 @@ func oppRank(e *Entry) int {
 	r := 1
 	bots.Iterate("", "", func(_ string, v any) bool {
 		o := v.(*Entry)
-		if ahead(o, e) {
+		if o.Kind != KindTest && ahead(o, e) {
 			r++
 		}
 		return false
@@ -77,6 +77,9 @@ func oppRank(e *Entry) int {
 func ahead(a, b *Entry) bool {
 	if a.Elo != b.Elo {
 		return a.Elo > b.Elo
+	}
+	if a.Wins != b.Wins {
+		return a.Wins > b.Wins
 	}
 	return a.Name < b.Name
 }

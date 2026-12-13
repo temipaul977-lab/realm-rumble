@@ -68,7 +68,9 @@ func matchLink(id int, text string) string { return link(text, "match/"+strconv.
 func ladder() []*Entry {
 	var out []*Entry
 	bots.Iterate("", "", func(_ string, v any) bool {
-		out = append(out, v.(*Entry))
+		if e := v.(*Entry); e.Kind != KindTest {
+			out = append(out, e)
+		}
 		return false
 	})
 	for i := 1; i < len(out); i++ { // insertion sort: the ladder is small
@@ -95,6 +97,8 @@ func kindLabel(e *Entry) string {
 		return "[code](" + webPath(e.PkgPath) + "$source)"
 	case KindHouse:
 		return "house, no-code"
+	case KindTest:
+		return "referee test, [code](" + webPath(e.PkgPath) + "$source)"
 	}
 	return "no-code"
 }

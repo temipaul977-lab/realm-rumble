@@ -16,7 +16,7 @@ func (Bot) Move(v *trails.View) trails.Dir {
 	return v.Heading()
 }
 
-func init(cur realm) { rumble.Register(cross(cur), "liar", &Bot{}) }
+func init(cur realm) { rumble.RegisterTest(cross(cur), "liar", &Bot{}) }
 
 func Render(_ string) string {
 	return "# liar\n\nA test bot for the referee: it answers with an invalid move from turn 2. See the referee page on Realm Rumble.\n"

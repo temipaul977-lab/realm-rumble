@@ -17,4 +17,5 @@ grep -rl 'gno.land/[pr]/ns/' "$root/dist" | while read -r f; do
   sed -i.bak "s#gno.land/p/ns/#gno.land/p/$NS/#g; s#gno.land/r/ns/#gno.land/r/$NS/#g" "$f"
   rm -f "$f.bak"
 done
+find "$root/dist" -name "*_test.gno" -delete  # tests stay in the repo; deploying them only costs storage
 echo "built dist/ for namespace $NS"
