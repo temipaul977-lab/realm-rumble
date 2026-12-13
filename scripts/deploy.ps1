@@ -13,6 +13,8 @@ param(
   [string[]]$Skip = @()  # e.g. -Skip trails,rumble for packages already sent
 )
 $ErrorActionPreference = "Continue"
+# -File passes "a,b,c" as one string, so split it here.
+$Skip = @($Skip | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 # Packages live in dist\ next to this script, or next to the script itself.
 $root = Join-Path $PSScriptRoot "dist"
 if (-not (Test-Path $root)) { $root = $PSScriptRoot }
@@ -62,6 +64,8 @@ foreach ($p in $pkgs) {
     Wait-Rpc
     Write-Host ""
     Write-Host "=== Deploying gno.land/$($p.path) (try $try)"
+    # Drop keys typed while waiting, so they don't end up in the password.
+    try { $Host.UI.RawUI.FlushInputBuffer() } catch {}
     gnokey maketx addpkg -pkgpath "gno.land/$($p.path)" -pkgdir $dir `
       -gas-fee "$($fee)ugnot" -gas-wanted $p.gas -broadcast `
       -chainid $Chain -remote $Remote $Key
