@@ -1,0 +1,234 @@
+package rumble
+
+import (
+	"strings"
+	"testing"
+
+	"gno.land/p/nt/testutils/v0"
+	"gno.land/p/nt/uassert/v0"
+	"gno.land/p/ns/trails"
+)
+
+var (
+	alice = testutils.TestAddress("alice")
+	bob   = testutils.TestAddress("bob")
+)
+
+// straight keeps its heading: a simple coded bot for tests.
+type straight struct{}
+
+func (straight) Move(v *trails.View) trails.Dir { return v.Heading() }
+
+// boom panics on its third move.
+type boom struct{}
+
+func (boom) Move(v *trails.View) trails.Dir {
+	if v.Turn() >= 2 {
+		panic("boom")
+	}
+	return v.Heading()
+}
+
+func TestHouseBotsExist(t *testing.T) {
+	uassert.NotNil(t, GetBot("hunter"))
+	uassert.NotNil(t, GetBot("turtle"))
+	uassert.Equal(t, KindHouse, GetBot("hunter").Kind)
+}
+
+func TestCreateBot(cur realm, t *testing.T) {
+	testing.SetOriginCaller(alice)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	CreateBot(cross(cur), "zippy", "aggressive", 7, "left")
+	e := GetBot("zippy")
+	uassert.Equal(t, KindTuned, e.Kind)
+	uassert.Equal(t, alice, e.Owner)
+	uassert.Equal(t, "aggressive, risk 7, turns left", e.Settings.String())
+	uassert.Equal(t, trails.StartElo, e.Elo)
+
+	uassert.AbortsWithMessage(t, cur, "style must be balanced, aggressive, cautious or hugger", func() {
+		CreateBot(cross(cur), "nope1", "sneaky", 5, "none")
+	})
+	uassert.AbortsWithMessage(t, cur, "risk must be between 0 and 10", func() {
+		CreateBot(cross(cur), "nope2", "hugger", 11, "none")
+	})
+	uassert.AbortsWithMessage(t, cur, "turn must be none, left or right", func() {
+		CreateBot(cross(cur), "nope3", "hugger", 1, "up")
+	})
+	uassert.AbortsWithMessage(t, cur, "a bot name can only use a-z, 0-9 and -", func() {
+		CreateBot(cross(cur), "Bad Name", "hugger", 1, "none")
+	})
+	uassert.AbortsWithMessage(t, cur, "the bot name zippy is already taken", func() {
+		CreateBot(cross(cur), "zippy", "hugger", 1, "none")
+	})
+	CreateBot(cross(cur), "zippy2", "hugger", 1, "none")
+	CreateBot(cross(cur), "zippy3", "cautious", 1, "right")
+	uassert.AbortsWithMessage(t, cur, "you already have the maximum of 3 no-code bots: tune one of them instead", func() {
+		CreateBot(cross(cur), "zippy4", "hugger", 1, "none")
+	})
+}
+
+func TestTuneBotOwnerOnly(cur realm, t *testing.T) {
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	uassert.AbortsWithMessage(t, cur, "only the owner of zippy can tune it", func() {
+		TuneBot(cross(cur), "zippy", "hugger", 2, "none")
+	})
+	uassert.AbortsWithMessage(t, cur, "hunter is not a no-code bot you can tune", func() {
+		TuneBot(cross(cur), "hunter", "hugger", 2, "none")
+	})
+	testing.SetOriginCaller(alice)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	TuneBot(cross(cur), "zippy", "balanced", 3, "right")
+	uassert.Equal(t, "balanced, risk 3, turns right", GetBot("zippy").Settings.String())
+}
+
+func TestRegisterCodedBot(cur realm, t *testing.T) {
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	uassert.AbortsContains(t, cur, "must be registered by its realm", func() {
+		Register(cross(cur), "fromuser", straight{})
+	})
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/bob/straight"))
+	Register(cross(cur), "straight", straight{})
+	e := GetBot("straight")
+	uassert.Equal(t, KindCode, e.Kind)
+	uassert.Equal(t, "gno.land/r/bob/straight", e.PkgPath)
+	uassert.Equal(t, bob, e.Owner)
+	uassert.AbortsContains(t, cur, "this realm already has a bot", func() {
+		Register(cross(cur), "straight2", straight{})
+	})
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/bob/boom"))
+	Register(cross(cur), "boom", boom{})
+}
+
+func TestPlayRecordsMatch(cur realm, t *testing.T) {
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	before := MatchCount()
+	ha, hb := GetBot("hunter").Elo, GetBot("turtle").Elo
+	id := Play(cross(cur), "hunter", "turtle")
+	uassert.Equal(t, before, id)
+	uassert.Equal(t, before+1, MatchCount())
+	m := GetMatch(id)
+	uassert.Equal(t, "hunter", m.A)
+	uassert.Equal(t, "turtle", m.B)
+	uassert.True(t, m.Result != trails.Running)
+	uassert.Equal(t, ha, m.EloA[0])
+	uassert.Equal(t, hb, m.EloB[0])
+	// Elo is zero-sum
+	uassert.Equal(t, ha+hb, GetBot("hunter").Elo+GetBot("turtle").Elo)
+	// the stored replay reproduces the result
+	g := trails.Replay(m.Seed, m.Moves, -1)
+	uassert.Equal(t, m.Result, g.Result)
+	uassert.AbortsWithMessage(t, cur, "a bot can't play itself: pick two different bots", func() {
+		Play(cross(cur), "hunter", "hunter")
+	})
+	uassert.AbortsWithMessage(t, cur, "there is no bot called ghost", func() {
+		Play(cross(cur), "hunter", "ghost")
+	})
+}
+
+func TestPackRoundTrip(t *testing.T) {
+	m := &Match{ID: 7, A: "a-1", B: "b-2", Seed: 1<<63 + 5, Moves: "ABCY", Result: trails.WinB, How: "timeout",
+		EloA: [2]int{1200, 1184}, EloB: [2]int{1200, 1216}, Height: 99, Stepped: true}
+	got := unpack(7, pack(m))
+	uassert.Equal(t, pack(m), pack(got))
+	uassert.Equal(t, m.Seed, got.Seed)
+	uassert.True(t, got.Stepped)
+}
+
+func TestPanickingBotFailsPlay(cur realm, t *testing.T) {
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	n := MatchCount()
+	uassert.AbortsContains(t, cur, "boom", func() {
+		Play(cross(cur), "boom", "hunter")
+	})
+	uassert.Equal(t, n, MatchCount())
+}
+
+func TestSteppedMatchTimeout(cur realm, t *testing.T) {
+	testing.SetOriginCaller(alice)
+	testing.SetRealm(testing.NewUserRealm(alice)) // owns neither boom nor hunter
+	uassert.AbortsWithMessage(t, cur, "only the owner of one of the two bots can start a stepped match", func() {
+		Start(cross(cur), "boom", "hunter")
+	})
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	id := Start(cross(cur), "boom", "hunter")
+	uassert.Equal(t, "in progress", outcome(GetMatch(id)))
+	// two full turns, then boom panics on its third move
+	for i := 0; i < 4; i++ {
+		Step(cross(cur), id)
+	}
+	uassert.AbortsContains(t, cur, "boom", func() {
+		Step(cross(cur), id)
+	})
+	uassert.AbortsContains(t, cur, "still has", func() {
+		Claim(cross(cur), id)
+	})
+	testing.SkipHeights(MoveDeadline + 1)
+	res := Claim(cross(cur), id)
+	uassert.Equal(t, "hunter wins (boom timed out)", res)
+	m := GetMatch(id)
+	uassert.Equal(t, "timeout", m.How)
+	uassert.Equal(t, 2, len(m.Moves))
+	uassert.Equal(t, 1, GetBot("boom").Losses)
+	uassert.True(t, strings.Contains(Render("referee"), "boom timed out"))
+}
+
+func TestCopyBotAndAncestorCredit(cur realm, t *testing.T) {
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	uassert.AbortsContains(t, cur, "is a coded bot", func() {
+		CopyBot(cross(cur), "copycat", "straight")
+	})
+	CopyBot(cross(cur), "kitten", "turtle")
+	k := GetBot("kitten")
+	uassert.Equal(t, "turtle", k.Parent)
+	uassert.False(t, k.Declared)
+	uassert.Equal(t, GetBot("turtle").Settings.String(), k.Settings.String())
+	// give the copy a win and check the parent's credit
+	parentPoints := GetBot("turtle").Points
+	for i := 0; i < 6 && GetBot("kitten").Wins == 0; i++ {
+		Play(cross(cur), "kitten", "straight")
+	}
+	uassert.True(t, GetBot("kitten").Wins > 0, "kitten should beat a bot that only goes straight")
+	uassert.True(t, GetBot("turtle").Points > parentPoints)
+	uassert.True(t, GetBot("turtle").Badges&BadgeAncestor != 0)
+	uassert.True(t, strings.Contains(Render("bot/turtle"), "parent of [kitten]"))
+}
+
+func TestRegisterCopyDeclared(cur realm, t *testing.T) {
+	testing.SetOriginCaller(alice)
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/alice/fork"))
+	RegisterCopy(cross(cur), "fork", straight{}, "straight")
+	uassert.True(t, GetBot("fork").Declared)
+	uassert.True(t, strings.Contains(Render("bot/fork"), "declared by its author"))
+}
+
+func TestPagesRender(t *testing.T) {
+	home := Render("")
+	for _, want := range []string{"# Realm Rumble", "## Ladder", "Build a bot without code", "hunter"} {
+		uassert.True(t, strings.Contains(home, want), "home page lacks "+want)
+	}
+	uassert.True(t, strings.Contains(Render("build"), "Create a hugger bot"))
+	uassert.True(t, strings.Contains(Render("code"), "func (Bot) Move"))
+	uassert.True(t, strings.Contains(Render("match/0"), "Turn "))
+	uassert.True(t, strings.Contains(Render("match/0?t=1"), "Turn 1 of"))
+	uassert.True(t, strings.Contains(Render("match/9999"), "Not found"))
+	uassert.True(t, strings.Contains(Render("bot/ghost"), "Not found"))
+	n := MatchCount()
+	uassert.True(t, strings.Contains(Render("preview/hunter/turtle"), "free practice run"))
+	uassert.Equal(t, n, MatchCount(), "a preview must not save anything")
+}
+
+func TestTitles(t *testing.T) {
+	uassert.Equal(t, "Spark", Title(1100))
+	uassert.Equal(t, "Runner", Title(1200))
+	uassert.Equal(t, "Racer", Title(1300))
+	uassert.Equal(t, "Ace", Title(1400))
+	uassert.Equal(t, "Legend", Title(1500))
+}
