@@ -94,7 +94,7 @@ func registerCode(cur realm, name string, bot trails.Bot, parent string) {
 	if byPkg.Has(pkg) {
 		panic("this realm already has a bot: " + byPkg.Get(pkg).(string))
 	}
-	e := newEntry(name, KindCode, unsafe.OriginCaller())
+	e := newEntry(name, KindCode, deployerOf(pkg))
 	e.PkgPath = pkg
 	e.Bot = bot
 	e.Parent = parent
@@ -102,6 +102,22 @@ func registerCode(cur realm, name string, bot trails.Bot, parent string) {
 	bots.Set(name, e)
 	byPkg.Set(pkg, name)
 	chain.Emit("BotRegistered", "name", name, "kind", KindCode, "pkgpath", pkg)
+}
+
+// deployerOf names the owner of a coded bot. When the realm lives under an
+// address namespace (gno.land/r/<address>/...), only that address could have
+// deployed it, so the path itself is the proof and no caller is trusted. Under
+// a registered name, only the name's owner can deploy, and the bot registers
+// from its init, which runs in the deployer's own transaction, so the
+// transaction's signer is the deployer.
+func deployerOf(pkg string) address {
+	parts := strings.Split(pkg, "/")
+	if len(parts) > 2 {
+		if a := address(parts[2]); a.IsValid() {
+			return a
+		}
+	}
+	return unsafe.OriginCaller()
 }
 
 // CreateBot builds a no-code bot. style is balanced, aggressive, cautious or

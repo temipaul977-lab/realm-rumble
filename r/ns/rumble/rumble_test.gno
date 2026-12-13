@@ -158,6 +158,12 @@ func TestSteppedMatchTimeout(cur realm, t *testing.T) {
 	uassert.AbortsWithMessage(t, cur, "only the owner of one of the two bots can start a stepped match", func() {
 		Start(cross(cur), "boom", "hunter")
 	})
+	// bob owns boom, but a realm he calls must not start a match in his name
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/eve/trap"))
+	uassert.AbortsWithMessage(t, cur, "only the owner of one of the two bots can start a stepped match", func() {
+		Start(cross(cur), "boom", "hunter")
+	})
 	testing.SetOriginCaller(bob)
 	testing.SetRealm(testing.NewUserRealm(bob))
 	id := Start(cross(cur), "boom", "hunter")
@@ -202,6 +208,15 @@ func TestCopyBotAndAncestorCredit(cur realm, t *testing.T) {
 	uassert.True(t, GetBot("turtle").Points > parentPoints)
 	uassert.True(t, GetBot("turtle").Badges&BadgeAncestor != 0)
 	uassert.True(t, strings.Contains(Render("bot/turtle"), "parent of [kitten]"))
+}
+
+func TestRegisterOwnerFromAddressNamespace(cur realm, t *testing.T) {
+	// a bot under r/<alice's address>/ belongs to alice, whoever signed the
+	// transaction that registered it
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/" + alice.String() + "/mine"))
+	Register(cross(cur), "mine", straight{})
+	uassert.Equal(t, alice, GetBot("mine").Owner)
 }
 
 func TestRegisterCopyDeclared(cur realm, t *testing.T) {

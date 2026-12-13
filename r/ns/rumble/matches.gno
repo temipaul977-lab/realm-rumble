@@ -3,7 +3,6 @@ package rumble
 import (
 	"chain"
 	"chain/runtime"
-	"chain/runtime/unsafe"
 	"strconv"
 	"strings"
 
@@ -163,12 +162,13 @@ func Play(cur realm, a, b string) int {
 }
 
 // Start opens a stepped match between a and b and returns its id. Only the
-// owner of one of the two bots can start one. Anyone can then advance it with
+// owner of one of the two bots can start one, and must call Start directly
+// (a call or a run), so that no realm in between can start one in their name. Anyone can then advance it with
 // Step. If the bot to move can't (its Step transaction keeps failing because
 // it panics or burns too much gas), its opponent wins with Claim once
 // MoveDeadline blocks have passed.
 func Start(cur realm, a, b string) int {
-	who := unsafe.OriginCaller()
+	who := cur.Previous().Address()
 	if mustBot(a).Owner != who && mustBot(b).Owner != who {
 		panic("only the owner of one of the two bots can start a stepped match")
 	}
