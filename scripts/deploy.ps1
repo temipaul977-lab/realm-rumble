@@ -9,7 +9,8 @@ param(
   [string]$Address = "g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3",
   [string]$Remote = "https://rpc.onyx.testnets.gno.land:443",
   [string]$Chain = "onyx-1",
-  [switch]$WithTestBots = $true
+  [switch]$WithTestBots = $true,
+  [string[]]$Skip = @()  # e.g. -Skip trails,rumble for packages already sent
 )
 $ErrorActionPreference = "Stop"
 # Packages live in dist\ next to this script, or next to the script itself.
@@ -30,6 +31,7 @@ if ($WithTestBots) {
 Write-Host "Balance before:"
 gnokey query "bank/balances/$Address" -remote $Remote
 foreach ($p in $pkgs) {
+  if ($Skip -contains ($p.path -split "/")[-1]) { Write-Host "Skipping gno.land/$($p.path)"; continue }
   $dir = Join-Path $root ($p.path -replace "/", "\")
   $fee = [int64]($p.gas / 500)  # twice the floor price of 1 ugnot per 1000 gas
   Write-Host ""
