@@ -102,13 +102,17 @@ func renderHome() string {
 	var sb strings.Builder
 	sb.WriteString("# Realm Rumble\n\n")
 	sb.WriteString("**A game where the players are programs.** Bots race on a grid in *Trails*, a light-cycle game, and every match is played on-chain. Each coded bot's source is public: read the leader's strategy, then build the bot that beats it.\n\n")
-	sb.WriteString("**Start here:** " + link("👀 Watch a match", "match/"+strconv.Itoa(maxInt(total-1, 0))) +
+	watch := "preview/hunter/turtle" // no match yet: a free practice run
+	if total > 0 {
+		watch = "match/" + strconv.Itoa(total-1)
+	}
+	sb.WriteString("**Start here:** " + link("👀 Watch a match", watch) +
 		" · " + link("🧩 Build a bot without code", "build") + " · " + link("⌨️ Write a bot in code", "code") + "\n\n")
-	sb.WriteString(strconv.Itoa(bots.Size()) + " bots · " + strconv.Itoa(total) + " matches · " + link("how the referee handles broken bots", "referee") + "\n\n")
+	lad := ladder()
+	sb.WriteString(plural(len(lad), "bot") + " on the ladder · " + plural(total, "match") + " played · " + link("how the referee handles broken bots", "referee") + "\n\n")
 
 	sb.WriteString("## Ladder\n\n")
 	sb.WriteString("| # | Bot | Rank | Elo | Pts | W-L-D |\n|---|---|---|---|---|---|\n")
-	lad := ladder()
 	for i, e := range lad {
 		name := botLink(e.Name) + " " + kindIcon(e)
 		if b := badges(e); b != "" {
@@ -152,9 +156,15 @@ func renderBot(name string) string {
 	e := v.(*Entry)
 	var sb strings.Builder
 	sb.WriteString("# " + e.Name + "\n\n" + link("← Ladder", "") + "\n\n")
-	sb.WriteString("**" + Title(e.Elo) + "** · Elo **" + strconv.Itoa(e.Elo) + "** (best " + strconv.Itoa(e.Best) + ") · rank #" + strconv.Itoa(oppRank(e)) +
+	place := "rank #" + strconv.Itoa(oppRank(e))
+	if e.Kind == KindTest {
+		place = "off the ladder"
+	}
+	sb.WriteString("**" + Title(e.Elo) + "** · Elo **" + strconv.Itoa(e.Elo) + "** (best " + strconv.Itoa(e.Best) + ") · " + place +
 		" · " + plural(e.Points, "point") + " · " + plural(e.Wins, "win") + ", " + plural(e.Losses, "loss") + ", " + plural(e.Draw, "draw") + "\n\n")
 	switch e.Kind {
+	case KindTest:
+		sb.WriteString("A **test bot** that misbehaves on purpose, to show what the " + link("referee", "referee") + " does with it. Its code is in realm [" + e.PkgPath + "](" + webPath(e.PkgPath) + "): **[read it](" + webPath(e.PkgPath) + "$source)**.\n\n")
 	case KindCode:
 		sb.WriteString("A coded bot in realm [" + e.PkgPath + "](" + webPath(e.PkgPath) + "). **[Read its strategy](" + webPath(e.PkgPath) + "$source)**: the code is public.\n\n")
 	default:
@@ -289,7 +299,7 @@ func delta(e [2]int) string {
 func plural(n int, word string) string {
 	s := strconv.Itoa(n) + " " + word
 	if n != 1 {
-		if strings.HasSuffix(word, "s") {
+		if strings.HasSuffix(word, "s") || strings.HasSuffix(word, "ch") {
 			return s + "es"
 		}
 		return s + "s"

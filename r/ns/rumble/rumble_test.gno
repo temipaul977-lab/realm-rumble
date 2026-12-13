@@ -104,6 +104,9 @@ func TestRegisterCodedBot(cur realm, t *testing.T) {
 	uassert.Equal(t, KindTest, GetBot("boom").Kind)
 	uassert.False(t, strings.Contains(Render(""), "rumble:bot/boom"), "test bots stay off the ladder")
 	uassert.True(t, strings.Contains(Render("referee"), "rumble:bot/boom"))
+	page := Render("bot/boom")
+	uassert.True(t, strings.Contains(page, "test bot") && strings.Contains(page, "off the ladder"), page)
+	uassert.Equal(t, "2 matches", plural(2, "match"))
 }
 
 func TestPlayRecordsMatch(cur realm, t *testing.T) {

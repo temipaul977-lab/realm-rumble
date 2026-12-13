@@ -13,6 +13,7 @@ rm -rf "$root/dist"
 mkdir -p "$root/dist/p" "$root/dist/r"
 cp -r "$root/p/ns" "$root/dist/p/$NS"
 cp -r "$root/r/ns" "$root/dist/r/$NS"
+cp -r "$root/scripts/launch" "$root/dist/launch"  # gnokey maketx run scripts for launch day
 grep -rl 'gno.land/[pr]/ns/' "$root/dist" | while read -r f; do
   sed -i.bak "s#gno.land/p/ns/#gno.land/p/$NS/#g; s#gno.land/r/ns/#gno.land/r/$NS/#g" "$f"
   rm -f "$f.bak"
