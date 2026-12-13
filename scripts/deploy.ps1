@@ -1,5 +1,5 @@
 # Deploys Realm Rumble with gnokey, one package at a time, in dependency order.
-# Run it from the folder that holds dist\ (made by scripts/build.sh):
+# Put it next to dist\ (made by scripts/build.sh), or next to p\ and r\:
 #
 #   powershell -ExecutionPolicy Bypass -File deploy.ps1 -Key rumble
 #
@@ -12,6 +12,9 @@ param(
   [switch]$WithTestBots = $true
 )
 $ErrorActionPreference = "Stop"
+# Packages live in dist\ next to this script, or next to the script itself.
+$root = Join-Path $PSScriptRoot "dist"
+if (-not (Test-Path $root)) { $root = $PSScriptRoot }
 $pkgs = @(
   @{ path = "p/$Address/trails";       gas = 60000000 },
   @{ path = "r/$Address/rumble";       gas = 150000000 },
@@ -27,7 +30,7 @@ if ($WithTestBots) {
 Write-Host "Balance before:"
 gnokey query "bank/balances/$Address" -remote $Remote
 foreach ($p in $pkgs) {
-  $dir = Join-Path "dist" ($p.path -replace "/", "\")
+  $dir = Join-Path $root ($p.path -replace "/", "\")
   $fee = [int64]($p.gas / 500)  # twice the floor price of 1 ugnot per 1000 gas
   Write-Host ""
   Write-Host "=== Deploying gno.land/$($p.path)"
