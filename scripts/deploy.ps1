@@ -12,7 +12,7 @@ param(
   [switch]$WithTestBots = $true,
   [string[]]$Skip = @()  # e.g. -Skip trails,rumble for packages already sent
 )
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 # Packages live in dist\ next to this script, or next to the script itself.
 $root = Join-Path $PSScriptRoot "dist"
 if (-not (Test-Path $root)) { $root = $PSScriptRoot }
@@ -45,7 +45,7 @@ function Wait-Rpc {
 function Get-Ugnot {
   for ($i = 0; $i -lt 5; $i++) {
     Wait-Rpc
-    $out = gnokey query "bank/balances/$Address" -remote $Remote 2>$null | Out-String
+    $out = gnokey query "bank/balances/$Address" -remote $Remote | Out-String
     if ($out -match '"(\d+)ugnot"') { return [int64]$Matches[1] }
     Start-Sleep -Seconds 10
   }
