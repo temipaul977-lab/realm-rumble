@@ -28,9 +28,27 @@ if ($WithTestBots) {
     $pkgs += @{ path = "r/$Address/bots/$b"; gas = 40000000 }
   }
 }
+# The testnet RPC comes and goes, so wait for it before every step.
+$statusUrl = ($Remote -replace ":443$", "") + "/status"
+function Wait-Rpc {
+  $shown = $false
+  while ($true) {
+    try {
+      $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 $statusUrl
+      if ($r.StatusCode -eq 200) { if ($shown) { Write-Host " up!"; [console]::beep(880, 400) }; return }
+    } catch {}
+    if (-not $shown) { Write-Host -NoNewline "Waiting for the testnet server (checking every 15 seconds)"; $shown = $true }
+    Write-Host -NoNewline "."
+    Start-Sleep -Seconds 15
+  }
+}
 function Get-Ugnot {
-  $out = gnokey query "bank/balances/$Address" -remote $Remote | Out-String
-  if ($out -match '"(\d+)ugnot"') { return [int64]$Matches[1] }
+  for ($i = 0; $i -lt 5; $i++) {
+    Wait-Rpc
+    $out = gnokey query "bank/balances/$Address" -remote $Remote 2>$null | Out-String
+    if ($out -match '"(\d+)ugnot"') { return [int64]$Matches[1] }
+    Start-Sleep -Seconds 10
+  }
   return -1
 }
 $bal = Get-Ugnot
@@ -39,29 +57,34 @@ foreach ($p in $pkgs) {
   if ($Skip -contains ($p.path -split "/")[-1]) { Write-Host "Skipping gno.land/$($p.path)"; continue }
   $dir = Join-Path $root ($p.path -replace "/", "\")
   $fee = [int64]($p.gas / 500)  # twice the floor price of 1 ugnot per 1000 gas
-  Write-Host ""
-  Write-Host "=== Deploying gno.land/$($p.path)"
-  gnokey maketx addpkg -pkgpath "gno.land/$($p.path)" -pkgdir $dir `
-    -gas-fee "$($fee)ugnot" -gas-wanted $p.gas -broadcast `
-    -chainid $Chain -remote $Remote $Key
-  if ($LASTEXITCODE -ne 0) {
+  $sent = $false
+  for ($try = 1; $try -le 5 -and -not $sent; $try++) {
+    Wait-Rpc
+    Write-Host ""
+    Write-Host "=== Deploying gno.land/$($p.path) (try $try)"
+    gnokey maketx addpkg -pkgpath "gno.land/$($p.path)" -pkgdir $dir `
+      -gas-fee "$($fee)ugnot" -gas-wanted $p.gas -broadcast `
+      -chainid $Chain -remote $Remote $Key
+    if ($LASTEXITCODE -eq 0) { $sent = $true; break }
     # A slow server can time out waiting for the block even though the
     # transaction went in. If the fee left the wallet, it was sent.
     Write-Host "No confirmation from the server. Checking whether it was sent anyway..."
     Start-Sleep -Seconds 20
     $now = Get-Ugnot
     if ($bal -gt 0 -and $now -ge 0 -and $now -lt $bal) {
-      Write-Host "It was sent: the balance went down by $($bal - $now) ugnot. Carrying on."
+      Write-Host "It was sent: the balance went down by $($bal - $now) ugnot."
+      $sent = $true
     } else {
-      Write-Host "Stopped: that package was not sent. Nothing after it was sent."
-      Write-Host "To resume later, add -Skip with the names already sent, e.g. -Skip trails"
-      exit 1
+      Write-Host "It was not sent. Trying again when the server answers."
     }
+  }
+  if (-not $sent) {
+    Write-Host "Stopped after 5 tries. To resume later, add -Skip with the names already sent, e.g. -Skip trails"
+    exit 1
   }
   Start-Sleep -Seconds 6
   $bal = Get-Ugnot
 }
 Write-Host ""
-Write-Host "Balance after:"
-gnokey query "bank/balances/$Address" -remote $Remote
+Write-Host "Balance after: $(Get-Ugnot) ugnot"
 Write-Host "Done. Open https://onyx.testnets.gno.land/r/$Address/rumble"
