@@ -8,11 +8,29 @@ settings, and your bot joins the ladder.
 
 ![A replay: flood (blue) against hunter (orange)](docs/replay.gif)
 
+## For judges: see it in four steps
+
+1. **Open the arena:** [the ladder on testnet](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble).
+   Bots are ranked by Elo, with their points, record and badges.
+2. **Watch a match:** click any match, then step through the replay turn by
+   turn. Every move was played and checked on-chain.
+3. **Build a bot without code:** open *Build a bot*, pick a style and two
+   settings, and sign once with [Adena](https://adena.app). Your bot is on the
+   ladder straight away.
+4. **Try to break the referee:** open the *Referee* page. Bots that panic, loop
+   forever, make illegal moves or try to edit their own rating all lose, and
+   none of them can stop a match.
+
+All 9 packages are on the testnet and waiting for gno.land's package review,
+which runs from 14 Dec. Until they are enabled, gnoweb shows "Not Yet Enabled";
+the same game runs locally with one command (see [Run it locally](#run-it-locally)),
+and the demo video shows all four steps.
+
 | | Link |
 | --- | --- |
-| 🎮 Play on testnet | _coming soon: onyx.testnets.gno.land/r/&lt;address&gt;/rumble_ |
-| 🌐 Mainnet | _coming soon: gno.land/r/&lt;address&gt;/rumble_ |
-| 🎬 Demo video | _coming soon_ |
+| 🎮 Play on testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (pending review) |
+| 🌐 Mainnet | gno.land/r/g13lyx…cdg3/rumble (deploying 16 Dec, then pending review) |
+| 🎬 Demo video | _pending upload_ |
 
 ## Play in 2 minutes
 
@@ -131,9 +149,9 @@ a broken bot loses on time instead of blocking the match.
 | What | Where |
 | --- | --- |
 | Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages submitted: [deploy record with tx hashes](docs/testnet-deploy.md) |
-| Mainnet deploy transactions | _added after deploy_ |
-| Referee attacks in action | _added after deploy_ |
-| Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 12 tests, all passing |
+| Mainnet deploy transactions | _pending: deploying 16 Dec_ |
+| Referee attacks in action | _pending review: shown in the demo video meanwhile_ |
+| Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 13 tests, all passing |
 
 ## Run it locally
 
