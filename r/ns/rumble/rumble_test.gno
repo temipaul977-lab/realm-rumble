@@ -217,7 +217,7 @@ func TestPagesRender(t *testing.T) {
 	for _, want := range []string{"# Realm Rumble", "## Ladder", "Build a bot without code", "hunter"} {
 		uassert.True(t, strings.Contains(home, want), "home page lacks "+want)
 	}
-	uassert.True(t, strings.Contains(Render("build"), "Create a hugger bot"))
+	uassert.True(t, strings.Contains(Render("build"), "Create hugger bot"))
 	uassert.True(t, strings.Contains(Render("code"), "func (Bot) Move"))
 	uassert.True(t, strings.Contains(Render("match/0"), "Turn "))
 	uassert.True(t, strings.Contains(Render("match/0?t=1"), "Turn 1 of"))

@@ -91,16 +91,11 @@ func badges(e *Entry) string {
 	return s
 }
 
-func kindLabel(e *Entry) string {
-	switch e.Kind {
-	case KindCode:
-		return "[code](" + webPath(e.PkgPath) + "$source)"
-	case KindHouse:
-		return "house, no-code"
-	case KindTest:
-		return "referee test, [code](" + webPath(e.PkgPath) + "$source)"
+func kindIcon(e *Entry) string {
+	if e.Kind == KindCode || e.Kind == KindTest {
+		return "[📜](" + webPath(e.PkgPath) + "$source)"
 	}
-	return "no-code"
+	return "🧩"
 }
 
 func renderHome() string {
@@ -112,16 +107,19 @@ func renderHome() string {
 	sb.WriteString(strconv.Itoa(bots.Size()) + " bots · " + strconv.Itoa(total) + " matches · " + link("how the referee handles broken bots", "referee") + "\n\n")
 
 	sb.WriteString("## Ladder\n\n")
-	sb.WriteString("| # | Bot | Rank | Elo | Points | W-L-D | Badges | Kind | |\n|---|---|---|---|---|---|---|---|---|\n")
+	sb.WriteString("| # | Bot | Rank | Elo | Pts | W-L-D |\n|---|---|---|---|---|---|\n")
 	lad := ladder()
 	for i, e := range lad {
-		act := ""
-		if i > 0 {
-			act = "[⚔️ vs " + lad[0].Name + "](" + txlink.Call("Play", "a", e.Name, "b", lad[0].Name) + ")"
+		name := botLink(e.Name) + " " + kindIcon(e)
+		if b := badges(e); b != "" {
+			name += " " + b
 		}
-		sb.WriteString("| " + strconv.Itoa(i+1) + " | " + botLink(e.Name) + " | " + Title(e.Elo) + " | **" + strconv.Itoa(e.Elo) + "** | " +
-			strconv.Itoa(e.Points) + " | " + strconv.Itoa(e.Wins) + "-" + strconv.Itoa(e.Losses) + "-" + strconv.Itoa(e.Draw) + " | " +
-			badges(e) + " | " + kindLabel(e) + " | " + act + " |\n")
+		sb.WriteString("| " + strconv.Itoa(i+1) + " | " + name + " | " + Title(e.Elo) + " | **" + strconv.Itoa(e.Elo) + "** | " +
+			strconv.Itoa(e.Points) + " | " + strconv.Itoa(e.Wins) + "-" + strconv.Itoa(e.Losses) + "-" + strconv.Itoa(e.Draw) + " |\n")
+	}
+	sb.WriteString("\n📜 coded bot (source is public) · 🧩 no-code bot · ")
+	if len(lad) > 0 {
+		sb.WriteString("open any bot's page to challenge it, or [⚔️ challenge the leader](" + txlink.Call("Play", "b", lad[0].Name) + ")\n")
 	}
 
 	sb.WriteString("\n## Latest matches\n\n")
@@ -155,7 +153,7 @@ func renderBot(name string) string {
 	var sb strings.Builder
 	sb.WriteString("# " + e.Name + "\n\n" + link("← Ladder", "") + "\n\n")
 	sb.WriteString("**" + Title(e.Elo) + "** · Elo **" + strconv.Itoa(e.Elo) + "** (best " + strconv.Itoa(e.Best) + ") · rank #" + strconv.Itoa(oppRank(e)) +
-		" · " + strconv.Itoa(e.Points) + " points · " + strconv.Itoa(e.Wins) + " wins, " + strconv.Itoa(e.Losses) + " losses, " + strconv.Itoa(e.Draw) + " draws\n\n")
+		" · " + plural(e.Points, "point") + " · " + plural(e.Wins, "win") + ", " + plural(e.Losses, "loss") + ", " + plural(e.Draw, "draw") + "\n\n")
 	switch e.Kind {
 	case KindCode:
 		sb.WriteString("A coded bot in realm [" + e.PkgPath + "](" + webPath(e.PkgPath) + "). **[Read its strategy](" + webPath(e.PkgPath) + "$source)**: the code is public.\n\n")
@@ -285,4 +283,16 @@ func delta(e [2]int) string {
 		return "+" + strconv.Itoa(d)
 	}
 	return strconv.Itoa(d)
+}
+
+// plural writes "1 win", "2 wins", "1 loss", "3 losses".
+func plural(n int, word string) string {
+	s := strconv.Itoa(n) + " " + word
+	if n != 1 {
+		if strings.HasSuffix(word, "s") {
+			return s + "es"
+		}
+		return s + "s"
+	}
+	return s
 }

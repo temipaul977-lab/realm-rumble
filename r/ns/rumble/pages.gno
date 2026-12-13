@@ -23,7 +23,7 @@ func renderBuild() string {
 		"Follows walls and packs its trail tightly. Survives long.",
 	}
 	for i, st := range trails.Styles {
-		sb.WriteString("| **" + st + "** | " + desc[i] + " | [Create a " + st + " bot](" + txlink.Call("CreateBot", "style", st, "risk", "5", "turn", "none") + ") |\n")
+		sb.WriteString("| **" + st + "** | " + desc[i] + " | [Create " + st + " bot](" + txlink.Call("CreateBot", "style", st, "risk", "5", "turn", "none") + ") |\n")
 	}
 	sb.WriteString("\n**The settings:**\n\n")
 	sb.WriteString("- **name:** 3 to 20 characters, a-z, 0-9 and -\n")
@@ -66,7 +66,7 @@ func renderReferee() string {
 	bots.Iterate("", "", func(_ string, v any) bool {
 		e := v.(*Entry)
 		if e.Kind == KindTest {
-			sb.WriteString("- " + botLink(e.Name) + " ([code](" + webPath(e.PkgPath) + "$source)): " + strconv.Itoa(e.Wins) + " wins, " + strconv.Itoa(e.Losses) + " losses · [⚔️ play it](" + txlink.Call("Play", "a", "hunter", "b", e.Name) + ")\n")
+			sb.WriteString("- " + botLink(e.Name) + " ([code](" + webPath(e.PkgPath) + "$source)): " + plural(e.Wins, "win") + ", " + plural(e.Losses, "loss") + " · [⚔️ play it](" + txlink.Call("Play", "a", "hunter", "b", e.Name) + ")\n")
 			n++
 		}
 		return false
