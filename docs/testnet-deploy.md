@@ -15,3 +15,13 @@ Deployer: g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3 · 13 Dec 2026 · packages pa
 | r/…/bots/cheater | 1835111 | yYJ4kNVqrpoT+2+/u5KnN/RMLmYke/q3dtL++SBKV3Y= |
 
 Total spent: 1.1 GNOT in fees (300 → 298.9 GNOT). No storage deposit is taken while packages are parked.
+
+## Enabled and seeded (14 Dec)
+
+gno.land's review enabled all 9 packages by 00:05 UTC on 14 Dec (block ~1842142).
+The storage deposit for the enabled code, about 17.5 GNOT, was taken then.
+
+Opening matches: one transaction with 12 rated matches between the house bots
+(including `liar` losing on an illegal move) and 3 stepped matches started for
+`crasher`, `looper` and `cheater`:
+`Do3+TMMtOg+hyeIi/hVbqSUQgndsHHUHZ3nd2THM5AA=` (cost about 5 GNOT).

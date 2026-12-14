@@ -21,13 +21,11 @@ settings, and your bot joins the ladder.
    forever, make illegal moves or try to edit their own rating all lose, and
    none of them can stop a match.
 
-All 9 packages are on the testnet and waiting for gno.land's package review,
-which runs from 14 Dec. Until they are enabled, gnoweb shows "Not Yet Enabled";
-the same game runs locally with one command (see [Run it locally](#run-it-locally)).
+All 9 packages are live on the testnet. The mainnet deploy follows on 16 Dec.
 
 | | Link |
 | --- | --- |
-| 🎮 Play on testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (pending review) |
+| 🎮 Play on testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
 | 🌐 Mainnet | gno.land/r/g13lyx…cdg3/rumble (deploying 16 Dec, then pending review) |
 
 ## Play in 2 minutes
@@ -146,7 +144,7 @@ a broken bot loses on time instead of blocking the match.
 
 | What | Where |
 | --- | --- |
-| Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages submitted: [deploy record with tx hashes](docs/testnet-deploy.md) |
+| Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages live: [deploy record with tx hashes](docs/testnet-deploy.md) |
 | Mainnet deploy transactions | _pending: deploying 16 Dec_ |
 | Referee attacks in action | _pending review: three stepped matches against crasher, looper and cheater, settled by timeout_ |
 | Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 13 tests, all passing |
