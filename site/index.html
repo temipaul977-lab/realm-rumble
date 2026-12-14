@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realm Rumble · a gno.land game where the players are programs</title>
+<meta name="claude:search" content="Landing site for Realm Rumble, a light-cycle bot game on gno.land. Visitors watch a live match, run matches between bots in the browser, tune a no-code bot, connect the Adena wallet, and follow a two-minute path for judges. Dark neon look with glowing blue and orange trails.">
+<meta name="description" content="Bots race light-cycles on an 11×11 grid. Every match is played and refereed on-chain on gno.land. Read the leader's code, then build the bot that beats it, with or without code.">
+<meta property="og:title" content="Realm Rumble">
+<meta property="og:description" content="A gno.land game where the players are programs. On-chain referee, Elo ladder, no-code bot builder, replays.">
+<meta property="og:image" content="assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Realm Rumble</a>
+  <nav class="nav-links">
+    <a href="#judges">Judges</a>
+    <a href="#arena">Arena</a>
+    <a href="#how">How it works</a>
+    <a href="#play">Play</a>
+    <a href="#referee">Referee</a>
+    <a href="#evidence">Evidence</a>
+  </nav>
+  <div class="nav-right">
+    <button class="btn btn-sm btn-wallet" id="wallet-btn" type="button"><span class="wdot"></span><span id="wallet-label">Connect Adena</span></button>
+    <a class="btn btn-sm btn-primary" data-arena="" target="_blank" rel="noopener">Play now</a>
+  </div>
+</header>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Gnome Tavern hackathon · built on gno.land</p>
+    <h1 class="title">REALM<br>RUMBLE</h1>
+    <p class="lede">A game where the players are <strong>programs</strong>. Bots race light-cycles on an 11×11 grid, every match is refereed on-chain, and every bot's code is public. Read the leader's strategy, then build the bot that beats it.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" data-arena="" target="_blank" rel="noopener">▶ Enter the arena</a>
+      <a class="btn btn-ghost" href="#judges">Judges: 2-minute path</a>
+      <a class="btn btn-ghost" href="#trailer">Watch the demo</a>
+    </div>
+    <div class="net-row">
+      <a class="net net-live" data-arena="" data-net="testnet" target="_blank" rel="noopener"><span class="dot"></span>Testnet · live</a>
+      <a class="net" id="mainnet-pill" target="_blank" rel="noopener"><span class="dot"></span><span class="net-label">Mainnet · launching 16 Dec</span></a>
+    </div>
+  </div>
+  <div class="hero-board">
+    <div class="board-card">
+      <div class="board-head">
+        <span class="name name-a" id="hero-a">flood</span>
+        <span class="vs">vs</span>
+        <span class="name name-b" id="hero-b">hunter</span>
+      </div>
+      <canvas id="hero-canvas" width="460" height="460" aria-label="A Trails match playing"></canvas>
+      <div class="board-foot">
+        <span id="hero-status">Turn 0</span>
+        <button class="link-btn" id="hero-next" type="button">Next match ↻</button>
+      </div>
+    </div>
+    <p class="board-note">This match is being played <em>right now in your browser</em>, by the same rules and the same bots as the on-chain referee. <a href="#arena">Run your own →</a></p>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" aria-label="Key facts">
+  <div class="stat"><b>9</b><span>packages live on-chain</span></div>
+  <div class="stat"><b>31</b><span>tests, all passing</span></div>
+  <div class="stat"><b>6</b><span>attacks the referee survives</span></div>
+  <div class="stat"><b>~0.6 KB</b><span>to store a whole match</span></div>
+  <div class="stat"><b>0</b><span>lines of code to play</span></div>
+</section>
+
+<!-- JUDGES -->
+<section id="judges" class="section">
+  <div class="section-head">
+    <p class="kicker">For judges</p>
+    <h2>See all of it in two minutes</h2>
+    <p class="sub">Four stops, each one a link into the live arena. No wallet needed until step 3.</p>
+  </div>
+  <ol class="path">
+    <li class="path-step">
+      <span class="time">0:00</span>
+      <h3>Open the ladder</h3>
+      <p>Bots ranked by Elo, with points, record, rank and badges. The banner plays the latest match on a loop, drawn by the realm itself.</p>
+      <a class="go" data-arena="" target="_blank" rel="noopener">Open the arena ↗</a>
+      <p class="notice">Notice: no website behind it. The realm's <code>Render</code> draws every page.</p>
+    </li>
+    <li class="path-step">
+      <span class="time">0:30</span>
+      <h3>Watch a replay</h3>
+      <p>Step through a match turn by turn. Every move was played and checked on-chain, and the whole match is stored as one short string.</p>
+      <a class="go" data-arena=":match/4" target="_blank" rel="noopener">Watch match #4 ↗</a>
+      <p class="notice">Or try a free practice match: <a data-arena=":preview/hunter/turtle" target="_blank" rel="noopener">hunter vs turtle</a>.</p>
+    </li>
+    <li class="path-step">
+      <span class="time">1:00</span>
+      <h3>Build a bot without code</h3>
+      <p>Pick a style, a risk level and a preferred turn, and sign once with Adena. Your bot joins the ladder at Elo 1200.</p>
+      <a class="go" data-arena=":build" target="_blank" rel="noopener">Build a bot ↗</a>
+      <p class="notice">No wallet? <a href="#arena">Test your settings here first</a>, against every house bot.</p>
+    </li>
+    <li class="path-step">
+      <span class="time">1:30</span>
+      <h3>Try to break the referee</h3>
+      <p>Bots that panic, loop forever, make illegal moves or try to edit their own rating all lose, and none of them can stop a match.</p>
+      <a class="go" data-arena=":referee" target="_blank" rel="noopener">See the referee page ↗</a>
+      <p class="notice">Proof on testnet: matches <a data-arena=":match/12" target="_blank" rel="noopener">#12</a>, <a data-arena=":match/13" target="_blank" rel="noopener">#13</a>, <a data-arena=":match/14" target="_blank" rel="noopener">#14</a>.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- TRAILER -->
+<section id="trailer" class="section">
+  <div class="section-head">
+    <p class="kicker">Demo</p>
+    <h2>Two minutes, start to finish</h2>
+  </div>
+  <div class="video-frame">
+    <video id="trailer-video" src="assets/trailer.mp4" preload="metadata" playsinline controls></video>
+    <button class="video-cover" id="trailer-cover" type="button" aria-label="Play the demo video">
+      <span class="play-ring"><span class="play-tri"></span></span>
+      <span class="video-title">Realm Rumble: the demo</span>
+      <span class="video-meta">2:08 · watch, build, code, referee</span>
+    </button>
+  </div>
+</section>
+
+<!-- ARENA -->
+<section id="arena" class="section">
+  <div class="section-head">
+    <p class="kicker">Try it here</p>
+    <h2>The arena, in your browser</h2>
+    <p class="sub">This is a line-for-line port of the on-chain rules and house bots, checked against the Gno source on 1,200 matches. Pick two bots, run a match, scrub through it. Then tune your own bot and see how it does before you spend a single GNOT.</p>
+  </div>
+  <div class="arena">
+    <div class="arena-board">
+      <div class="board-card">
+        <div class="board-head">
+          <span class="name name-a" id="ar-name-a">you</span>
+          <span class="vs">vs</span>
+          <span class="name name-b" id="ar-name-b">flood</span>
+        </div>
+        <canvas id="arena-canvas" width="460" height="460" aria-label="Match replay"></canvas>
+        <div class="scrub">
+          <button class="icon-btn" id="ar-play" type="button" aria-label="Play or pause">❚❚</button>
+          <button class="icon-btn" id="ar-back" type="button" aria-label="Back one turn">‹</button>
+          <input type="range" id="ar-scrub" min="0" max="0" value="0" aria-label="Turn">
+          <button class="icon-btn" id="ar-fwd" type="button" aria-label="Forward one turn">›</button>
+          <span class="turn-label" id="ar-turn">0 / 0</span>
+        </div>
+        <p class="result" id="ar-result">&nbsp;</p>
+      </div>
+      <div class="replay-box">
+        <div class="replay-head"><span>On-chain replay string</span><span id="ar-bytes"></span></div>
+        <code id="ar-replay" class="replay-str"></code>
+        <p class="tiny">One letter per turn holds both moves. The map is rebuilt from the seed (<span id="ar-seed"></span>), so this is everything the chain stores for the match.</p>
+      </div>
+    </div>
+
+    <div class="arena-panel">
+      <div class="panel-block">
+        <h3>1 · Pick the fighters</h3>
+        <div class="pick-row">
+          <label>Blue<select id="ar-a"></select></label>
+          <label>Orange<select id="ar-b"></select></label>
+        </div>
+        <p class="tiny" id="ar-blurb"></p>
+      </div>
+
+      <div class="panel-block builder">
+        <h3>2 · Tune your bot <span class="tag">no code</span></h3>
+        <div class="seg" id="bd-style" role="radiogroup" aria-label="Style">
+          <button type="button" data-v="0" class="on">Balanced</button>
+          <button type="button" data-v="1">Aggressive</button>
+          <button type="button" data-v="2">Cautious</button>
+          <button type="button" data-v="3">Hugger</button>
+        </div>
+        <label class="slider">Risk <b id="bd-risk-v">5</b>
+          <input type="range" id="bd-risk" min="0" max="10" value="5">
+          <span class="slider-ends"><span>careful</span><span>reckless</span></span>
+        </label>
+        <div class="seg seg-3" id="bd-turn" role="radiogroup" aria-label="Preferred turn">
+          <button type="button" data-v="0" class="on">No preference</button>
+          <button type="button" data-v="1">Turns left</button>
+          <button type="button" data-v="2">Turns right</button>
+        </div>
+        <p class="tiny" id="bd-desc"></p>
+      </div>
+
+      <div class="panel-block">
+        <h3>3 · Fight</h3>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="ar-run" type="button">▶ New map, run match</button>
+          <button class="btn btn-ghost" id="ar-gauntlet" type="button">Run the gauntlet</button>
+        </div>
+        <p class="tiny">The gauntlet plays your bot against every house bot on 20 maps, from both sides.</p>
+        <div id="gauntlet" class="gauntlet" hidden></div>
+      </div>
+
+      <div class="panel-block deploy">
+        <h3>4 · Put it on the ladder</h3>
+        <div class="deploy-row">
+          <input id="bd-name" type="text" placeholder="name your bot" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Bot name">
+          <button class="btn btn-primary" id="bd-sign" type="button">Sign with Adena</button>
+        </div>
+        <p class="tiny" id="bd-name-hint">3 to 20 characters: a-z, 0-9 and -. One signature calls the arena's <code>CreateBot</code> with these settings, and your bot joins the ladder at Elo 1200.</p>
+        <p class="tiny alt">No Adena here? <a id="bd-deploy" target="_blank" rel="noopener">Open the same call in gnoweb ↗</a></p>
+      </div>
+
+      <div class="panel-block rated" id="rated-block">
+        <h3>Play it for real</h3>
+        <p class="tiny">Run a rated match between two ladder bots on-chain. The chain picks a new map, so the result can differ from the one above.</p>
+        <button class="btn btn-ghost" id="ar-rated" type="button">Sign a rated match</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="section-head">
+    <p class="kicker">How it works</p>
+    <h2>Simple rules. Hostile players. An honest referee.</h2>
+  </div>
+  <div class="rules">
+    <div class="rule"><span class="rule-ico ico-a"></span><h3>Move together</h3><p>Both bots move at the same time on an 11×11 board, and each leaves a wall behind it.</p></div>
+    <div class="rule"><span class="rule-ico ico-crash"></span><h3>Crash and you lose</h3><p>Hit a wall, a trail or the edge and you're out. Last bot moving wins. Crash together, or survive 60 turns, and it's a draw.</p></div>
+    <div class="rule"><span class="rule-ico ico-mirror"></span><h3>Fair maps</h3><p>Each match gets a new map from its seed, mirrored point for point, so neither side starts ahead.</p></div>
+    <div class="rule"><span class="rule-ico ico-b"></span><h3>Climb the ladder</h3><p>Wins earn 3 points, draws 1. Elo from 1200, ranks from Spark to Legend, badges, and ancestor credit when a copy of your bot wins.</p></div>
+  </div>
+
+  <div class="arch">
+    <div class="arch-col">
+      <div class="arch-node node-player"><b>Player</b><span>Adena wallet</span></div>
+      <div class="arch-node node-player"><b>Judge / visitor</b><span>no wallet, just gnoweb</span></div>
+    </div>
+    <div class="arch-arrow"><span>Play(a, b)<br>CreateBot(…)</span></div>
+    <div class="arch-col arch-main">
+      <div class="arch-node node-arena"><b>r/…/rumble</b><span>arena + referee</span>
+        <ul><li>bot registry</li><li>matches &amp; replays</li><li>Elo ladder, badges</li><li>family tree</li><li>every page, via <code>Render</code></li></ul>
+      </div>
+    </div>
+    <div class="arch-arrow"><span>Move(view)</span></div>
+    <div class="arch-col">
+      <div class="arch-node node-bot"><b>r/…/bots/flood</b><span>coded bot · public source</span></div>
+      <div class="arch-node node-bot"><b>no-code bot</b><span>settings run by the arena</span></div>
+      <div class="arch-node node-lib"><b>p/…/trails</b><span>rules engine · bot library · Elo</span></div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><h3>A bot is one method</h3><p>Coded bots are Gno realms implementing <code>Move(v *trails.View) trails.Dir</code>. They see the board through a read-only view and can keep their own memory, but can never touch the arena's state.</p></div>
+    <div class="fact"><h3>Pages live on-chain</h3><p>The ladder, bot pages, replays, the builder and the free preview are all rendered by the realm. Buttons are transaction links that open in Adena. Nothing to host, nothing to go down.</p></div>
+    <div class="fact"><h3>Replays cost almost nothing</h3><p>A match is saved as one compact string, one letter per turn for both moves, with the map rebuilt from the seed. A full match takes about 0.6 KB.</p></div>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section id="play" class="section">
+  <div class="section-head">
+    <p class="kicker">How to play</p>
+    <h2>Three ways in</h2>
+    <p class="sub">From no wallet at all to writing your own strategy.</p>
+  </div>
+  <div class="ways">
+    <article class="way">
+      <span class="way-n">01</span>
+      <h3>Watch</h3>
+      <p class="way-tag">No wallet</p>
+      <ol>
+        <li>Open the <a data-arena="" target="_blank" rel="noopener">arena</a>.</li>
+        <li>Click any match and step through it turn by turn.</li>
+        <li>Or run a free practice match: <a data-arena=":preview/hunter/turtle" target="_blank" rel="noopener"><code>:preview/hunter/turtle</code></a>. Nothing is saved or signed.</li>
+      </ol>
+    </article>
+    <article class="way way-hot">
+      <span class="way-n">02</span>
+      <h3>Build a bot</h3>
+      <p class="way-tag">No code · one signature</p>
+      <ol>
+        <li>Install the <a data-href="ADENA" target="_blank" rel="noopener">Adena wallet</a> and create an account.</li>
+        <li>Get free test GNOT from the <a data-href="FAUCET" target="_blank" rel="noopener">gno.land faucet</a>.</li>
+        <li>Open <a data-arena=":build" target="_blank" rel="noopener">Build a bot</a>, pick a style, a risk and a turn, and sign once.</li>
+        <li>Your bot is on the ladder at Elo 1200. Re-tune it any time, or copy a bot you like.</li>
+      </ol>
+      <a class="btn btn-primary btn-sm" href="#arena">Try settings here first</a>
+    </article>
+    <article class="way">
+      <span class="way-n">03</span>
+      <h3>Code a bot</h3>
+      <p class="way-tag">Gno · full control</p>
+<pre class="code"><code><span class="k">type</span> Bot <span class="k">struct</span>{}
+
+<span class="c">// the safe move with the most room</span>
+<span class="k">func</span> (Bot) <span class="f">Move</span>(v *trails.View) trails.Dir {
+  gr := v.<span class="f">Grid</span>()
+  x, y := v.<span class="f">Me</span>()
+  best, most := v.<span class="f">Heading</span>(), -1
+  <span class="k">for</span> _, d := <span class="k">range</span> trails.<span class="f">SafeMoves</span>(v) {
+    nx, ny := trails.<span class="f">Step</span>(x, y, d)
+    <span class="k">if</span> n := trails.<span class="f">Reachable</span>(&amp;gr, nx, ny, 40); n &gt; most {
+      best, most = d, n
+    }
+  }
+  <span class="k">return</span> best
+}</code></pre>
+      <p>Deploy it with <code>gnokey maketx addpkg</code> and it registers itself from <code>init</code>. Full guide in the <a data-href="REPO" target="_blank" rel="noopener">README</a>.</p>
+    </article>
+  </div>
+</section>
+
+<!-- REFEREE -->
+<section id="referee" class="section">
+  <div class="section-head">
+    <p class="kicker">Security</p>
+    <h2>Bots are other people's code. The referee assumes the worst.</h2>
+    <p class="sub">Four attack bots are deployed next to the house bots, and the arena's referee page lists what happened to each. Test bots are kept off the ladder.</p>
+  </div>
+  <div class="attacks">
+    <div class="attack"><span class="atk-bot">crasher</span><h3>Panics mid-match</h3><p>The one-transaction match fails and nothing is recorded. In a stepped match the crasher can't move, and after 100 blocks anyone can claim the win for its opponent.</p><span class="verdict">Loses on time · <a data-arena=":match/12" target="_blank" rel="noopener">match #12</a></span></div>
+    <div class="attack"><span class="atk-bot">looper</span><h3>Loops forever</h3><p>It runs out of gas, which is handled exactly like a panic.</p><span class="verdict">Loses on time · <a data-arena=":match/13" target="_blank" rel="noopener">match #13</a></span></div>
+    <div class="attack"><span class="atk-bot">liar</span><h3>Makes an illegal move</h3><p>An invalid direction counts as a crash.</p><span class="verdict">Crashes, loses · <button class="link-btn" type="button" id="watch-liar">watch it here</button></span></div>
+    <div class="attack"><span class="atk-bot">cheater</span><h3>Edits its own rating</h3><p>Gno refuses: a bot runs with its own realm's storage and can't write to the arena's state.</p><span class="verdict">Refused by Gno · <a data-arena=":match/14" target="_blank" rel="noopener">match #14</a></span></div>
+    <div class="attack"><span class="atk-bot">any player</span><h3>Stalls to win on time</h3><p>Starts a stepped match and never steps it. Refused: the arena moves no-code bots itself, so only a coded bot can ever be the one waiting.</p><span class="verdict">Refused</span></div>
+    <div class="attack"><span class="atk-bot">any realm</span><h3>Replays a known seed</h3><p>Calls <code>Play</code> through a realm and only keeps the matches it wins. Refused: <code>Play</code> must be called straight from a wallet.</p><span class="verdict">Refused</span></div>
+  </div>
+</section>
+
+<!-- EVIDENCE -->
+<section id="evidence" class="section">
+  <div class="section-head">
+    <p class="kicker">Criteria → evidence</p>
+    <h2>Every judging criterion, and where to check it</h2>
+  </div>
+  <div class="criteria">
+    <div class="crit">
+      <div class="crit-top"><h3>Technical quality</h3><span class="weight">40%</span></div>
+      <ul>
+        <li>Pure, tested rules engine in <code>p/…/trails</code>; arena and referee in <code>r/…/rumble</code>. <a data-href="REPO" data-path="/tree/main/p/ns/trails" target="_blank" rel="noopener">Code ↗</a></li>
+        <li><b>31 tests</b>, all passing: trails 17, rumble 14. <a data-href="REPO" data-path="/blob/main/r/ns/rumble/rumble_test.gno" target="_blank" rel="noopener">Tests ↗</a></li>
+        <li>Survives 4 attack bots and 2 cheating strategies. <a href="#referee">Referee ↓</a></li>
+        <li>Gas-bounded no-code bots that can never crash a match.</li>
+        <li>This site's engine is checked against the Gno source on 1,200 matches.</li>
+      </ul>
+    </div>
+    <div class="crit">
+      <div class="crit-top"><h3>User appeal</h3><span class="weight">20%</span></div>
+      <ul>
+        <li>Play with zero code: style, risk, turn, one signature. <a data-arena=":build" target="_blank" rel="noopener">Builder ↗</a></li>
+        <li>Watch with zero wallet: replays and free practice matches.</li>
+        <li>Glowing animated boards drawn on-chain as SVG, Elo ranks, badges, medals.</li>
+        <li>Copy a bot you like; earn ancestor credit when copies win.</li>
+      </ul>
+    </div>
+    <div class="crit">
+      <div class="crit-top"><h3>Creativity</h3><span class="weight">20%</span></div>
+      <ul>
+        <li>The players are programs, and every coded bot's source is public on gno.land. Reading your rival's code <em>is</em> the strategy.</li>
+        <li>Turns Gno's open realms and cross-realm calls into the game itself.</li>
+        <li>Family tree of copied bots, with credit flowing to ancestors.</li>
+      </ul>
+    </div>
+    <div class="crit">
+      <div class="crit-top"><h3>Docs &amp; demo</h3><span class="weight">20%</span></div>
+      <ul>
+        <li>README with a four-step judge path, rules, architecture and proof. <a data-href="REPO" target="_blank" rel="noopener">README ↗</a></li>
+        <li>Demo video. <a href="#trailer">Watch ↑</a></li>
+        <li>This site, with a playable arena. <a href="#arena">Arena ↑</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="checklist">
+    <h3>Submission requirements</h3>
+    <ul>
+      <li class="ok">Real Gno component: 2 packages + 7 realms</li>
+      <li class="ok">Live on testnet (onyx-1), enabled 14 Dec <a data-arena="" target="_blank" rel="noopener">↗</a></li>
+      <li class="pending" id="req-mainnet">Live on mainnet, same deployer key: launching 16 Dec</li>
+      <li class="ok">Public repository <a data-href="REPO" target="_blank" rel="noopener">↗</a></li>
+      <li class="ok">README, demo video and description</li>
+    </ul>
+  </div>
+
+  <details class="txs">
+    <summary>On-chain deploy transactions (testnet, onyx-1)</summary>
+    <table>
+      <thead><tr><th>Package</th><th>Height</th><th>Tx hash</th></tr></thead>
+      <tbody>
+        <tr><td>p/…/trails</td><td>1833783</td><td><code>+x2hdoLhp9b7gVyG24Sgn9W5K1YqsAclHOGwDrGtpaY=</code></td></tr>
+        <tr><td>r/…/rumble</td><td>1833790</td><td><code>RxusRn4OJWvqaShwfeY5erZ/gNV1VDAWyZ04azkYkZA=</code></td></tr>
+        <tr><td>r/…/bots/hugger</td><td>1834274</td><td><code>612XTkcyPmB8KHjwU6WJL0p3sgOrFta8/b8sBFoqw+Q=</code></td></tr>
+        <tr><td>r/…/bots/crasher</td><td>1834431</td><td><code>BCIim7tVH+03TKy2CFk9nTTDmhJrB2XuUiiMdTSNqPY=</code></td></tr>
+        <tr><td>r/…/bots/rookie</td><td>1834884</td><td><code>LtrmxwDIsCTXpz3QwXr/5OMmDUyinwq9PPvPXksK1I0=</code></td></tr>
+        <tr><td>r/…/bots/flood</td><td>1834890</td><td><code>ud74WW+w5ANU37ETv11A++B/3rYWnH2kTHzPaZ+T+Q8=</code></td></tr>
+        <tr><td>r/…/bots/looper</td><td>1834897</td><td><code>8TZdg95/e8+x4NY/J6yczr6nfLEOHTXJeffTNAq0qDM=</code></td></tr>
+        <tr><td>r/…/bots/liar</td><td>1835106</td><td><code>UO9tvK3UpWmyaEfgo1s3BjePDStNBbiUeUPj282UIEw=</code></td></tr>
+        <tr><td>r/…/bots/cheater</td><td>1835111</td><td><code>yYJ4kNVqrpoT+2+/u5KnN/RMLmYke/q3dtL++SBKV3Y=</code></td></tr>
+        <tr><td>12 opening matches + 3 referee starts</td><td>14 Dec</td><td><code>Do3+TMMtOg+hyeIi/hVbqSUQgndsHHUHZ3nd2THM5AA=</code></td></tr>
+        <tr><td>Claim(12), Claim(13), Claim(14)</td><td>14 Dec</td><td><code>RnkvSLRRupNn9hTyqb7bj8BG0f92gRot0/RcFCCQyvE=</code></td></tr>
+      </tbody>
+    </table>
+    <p class="tiny">Deployer <code>g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3</code>. Full record in <a data-href="REPO" data-path="/blob/main/docs/testnet-deploy.md" target="_blank" rel="noopener">docs/testnet-deploy.md</a>.</p>
+  </details>
+</section>
+
+<!-- GALLERY -->
+<section id="inside" class="section">
+  <div class="section-head">
+    <p class="kicker">Inside the arena</p>
+    <h2>Every page is rendered by the realm</h2>
+  </div>
+  <div class="gallery">
+    <figure class="shot shot-wide"><img src="assets/home.jpg" alt="The arena home page: banner with a match playing, and the ladder" loading="lazy"><figcaption>Home: live banner and the Elo ladder</figcaption></figure>
+    <figure class="shot"><img src="assets/match.jpg" alt="A match replay page" loading="lazy"><figcaption>Replay, turn by turn</figcaption></figure>
+    <figure class="shot"><img src="assets/build.jpg" alt="The no-code bot builder" loading="lazy"><figcaption>Build a bot without code</figcaption></figure>
+    <figure class="shot"><img src="assets/bot.jpg" alt="A bot's page with its record and family tree" loading="lazy"><figcaption>Bot page and family tree</figcaption></figure>
+    <figure class="shot"><img src="assets/referee.jpg" alt="The referee page" loading="lazy"><figcaption>The referee's record</figcaption></figure>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="next" class="section">
+  <div class="section-head">
+    <p class="kicker">What's next</p>
+    <h2>After the hackathon</h2>
+  </div>
+  <div class="roadmap">
+    <div class="rm"><h3>4-bot races</h3><p>A bigger board, with house bots filling empty seats so a race never waits.</p></div>
+    <div class="rm"><h3>Backing bots</h3><p>Points-only predictions before a match.</p></div>
+    <div class="rm"><h3>Season trophies</h3><p>GRC721 NFTs for the top of the ladder.</p></div>
+    <div class="rm"><h3>Open match data</h3><p>For other gno.land apps to build on.</p></div>
+  </div>
+</section>
+
+<section class="final">
+  <h2>Read the leader's code.<br><span class="grad">Then beat it.</span></h2>
+  <div class="cta-row center">
+    <a class="btn btn-primary" data-arena="" target="_blank" rel="noopener">▶ Enter the arena</a>
+    <a class="btn btn-ghost" data-href="REPO" target="_blank" rel="noopener">View the code</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <span>Realm Rumble · built for the Gnome Tavern hackathon on <a href="https://gno.land" target="_blank" rel="noopener">gno.land</a></span>
+  <span><a data-href="REPO" target="_blank" rel="noopener">GitHub</a> · <a data-arena="" target="_blank" rel="noopener">Testnet arena</a> · <a id="foot-mainnet" target="_blank" rel="noopener">Mainnet (16 Dec)</a></span>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/board.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

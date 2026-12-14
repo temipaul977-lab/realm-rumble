@@ -1,0 +1,46 @@
+package main
+
+import (
+	"fmt"
+	"parity/trails"
+)
+
+func mk(n string) trails.Bot {
+	switch n {
+	case "flood":
+		return FloodBot{}
+	case "hugger":
+		return HuggerBot{}
+	case "rookie":
+		return &RookieBot{}
+	case "hunter":
+		return trails.Tuned{S: trails.Settings{Style: trails.Aggressive, Risk: 6, Turn: trails.TurnLeft}}
+	case "turtle":
+		return trails.Tuned{S: trails.Settings{Style: trails.Cautious, Risk: 2, Turn: trails.TurnRight}}
+	case "mine":
+		return trails.Tuned{S: trails.Settings{Style: trails.Hugger, Risk: 9, Turn: trails.TurnNone}}
+	}
+	return nil
+}
+
+func main() {
+	names := []string{"flood", "hunter", "turtle", "hugger", "rookie", "mine"}
+	for seed := uint64(0); seed < 40; seed++ {
+		s := seed*0x9E3779B97F4A7C15 + 12345
+		for _, a := range names {
+			for _, b := range names {
+				if a == b { continue }
+				g := trails.NewGame(s)
+				A, B := mk(a), mk(b)
+				rep := ""
+				for !g.Over() {
+					x := A.Move(g.ViewFor(0))
+					y := B.Move(g.ViewFor(1))
+					rep = trails.EncodeMoves(rep, x, y)
+					g.Apply(x, y)
+				}
+				fmt.Println(s, a, b, rep, g.Result)
+			}
+		}
+	}
+}

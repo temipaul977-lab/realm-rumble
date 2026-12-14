@@ -6,6 +6,8 @@ every coded bot's source is public: read the leader's strategy, then build the
 bot that beats it. You don't need to code to play: pick a style and two
 settings, and your bot joins the ladder.
 
+**🌐 Website: [temipaul977-lab.github.io/realm-rumble](https://temipaul977-lab.github.io/realm-rumble/)**: watch a live match, run your own in the browser, and build a bot with Adena.
+
 ![A replay: flood (blue) against hunter (orange)](docs/replay.gif)
 
 ## For judges: see it in four steps
@@ -150,6 +152,14 @@ a broken bot loses on time instead of blocking the match.
 | Mainnet deploy transactions | _pending: deploying 16 Dec_ |
 | Referee attacks in action | crasher, looper and cheater lose stepped matches on timeout (testnet matches #12 to #14): [record](docs/testnet-deploy.md#enabled-and-seeded-14-dec) |
 | Tests | `p/…/trails`: 17 tests · `r/…/rumble`: 14 tests, all passing |
+
+## The website
+
+`site/` is a static site served by GitHub Pages (`.github/workflows/site.yml`). It
+plays matches in the browser with `site/js/engine.js`, a port of `p/…/trails`
+and the house bots; `site/test/parity.sh` checks it against the Gno code on
+1,200 matches, in CI on every change. Network links live in
+`site/js/config.js`: set `LIVE: "mainnet"` on launch day.
 
 ## Run it locally
 

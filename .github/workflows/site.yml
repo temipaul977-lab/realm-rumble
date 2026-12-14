@@ -1,0 +1,48 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "p/ns/trails/**", "r/ns/bots/**", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", "p/ns/trails/**", "r/ns/bots/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Site engine plays the same matches as the Gno code
+        run: site/test/parity.sh
+
+  deploy:
+    needs: parity
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
