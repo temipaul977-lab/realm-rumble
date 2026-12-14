@@ -149,7 +149,7 @@ a broken bot loses on time instead of blocking the match.
 | Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages live: [deploy record with tx hashes](docs/testnet-deploy.md) |
 | Mainnet deploy transactions | _pending: deploying 16 Dec_ |
 | Referee attacks in action | crasher, looper and cheater lose stepped matches on timeout (testnet matches #12 to #14): [record](docs/testnet-deploy.md#enabled-and-seeded-14-dec) |
-| Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 14 tests, all passing |
+| Tests | `p/…/trails`: 17 tests · `r/…/rumble`: 14 tests, all passing |
 
 ## Run it locally
 
