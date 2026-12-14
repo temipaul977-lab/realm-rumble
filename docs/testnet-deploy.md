@@ -25,3 +25,12 @@ Opening matches: one transaction with 12 rated matches between the house bots
 (including `liar` losing on an illegal move) and 3 stepped matches started for
 `crasher`, `looper` and `cheater`:
 `Do3+TMMtOg+hyeIi/hVbqSUQgndsHHUHZ3nd2THM5AA=` (cost about 5 GNOT).
+
+Referee demo settled after the 100-block deadline: one transaction with
+`Claim(12)`, `Claim(13)`, `Claim(14)`:
+`RnkvSLRRupNn9hTyqb7bj8BG0f92gRot0/RcFCCQyvE=`. hugger, flood and rookie
+won on timeout against crasher, looper and cheater.
+
+The testnet doesn't accept `maketx run` from ordinary accounts, so launch
+transactions are built as one multi-message `MsgCall` transaction, signed
+once with `gnokey sign` and sent with `gnokey broadcast`.
