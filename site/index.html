@@ -23,10 +23,12 @@
 <header class="nav">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Realm Rumble</a>
   <nav class="nav-links">
+    <a href="#live">Live</a>
     <a href="#judges">Judges</a>
+    <a href="#duel">Play</a>
     <a href="#arena">Arena</a>
     <a href="#how">How it works</a>
-    <a href="#play">Play</a>
+    <a href="#play">Get started</a>
     <a href="#referee">Referee</a>
     <a href="#evidence">Evidence</a>
   </nav>
@@ -79,6 +81,35 @@
   <div class="stat"><b>6</b><span>attacks the referee survives</span></div>
   <div class="stat"><b>~0.6 KB</b><span>to store a whole match</span></div>
   <div class="stat"><b>0</b><span>lines of code to play</span></div>
+</section>
+
+<!-- LIVE -->
+<section id="live" class="section">
+  <div class="section-head">
+    <p class="kicker">Live from the chain</p>
+    <h2>The ladder, read from gno.land right now</h2>
+    <p class="sub">This page asks a gno.land node directly, with read-only queries. There's no server and no cache in between. Click any match to watch it, rebuilt from the moves the chain stored.</p>
+  </div>
+  <div class="live-bar" id="live-bar">
+    <span class="live-dot"></span>
+    <span id="live-net">Connecting to gno.land…</span>
+    <span class="live-sep">·</span><span>block <b id="live-height">…</b></span>
+    <span class="live-sep">·</span><span><b id="live-count">…</b> matches</span>
+    <a class="live-open" data-arena="" target="_blank" rel="noopener">Open in gnoweb ↗</a>
+  </div>
+  <div class="live-grid">
+    <div class="panel-block">
+      <h3>Ladder</h3>
+      <div class="scroll"><table class="ladder" id="live-ladder">
+        <thead><tr><th>#</th><th>Bot</th><th>Rank</th><th>Elo</th><th>Pts</th><th>W-L-D</th></tr></thead>
+        <tbody><tr><td colspan="6" class="tiny">Loading the ladder…</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="panel-block">
+      <h3>Latest matches</h3>
+      <ul class="feed" id="live-matches"><li class="tiny">Loading matches…</li></ul>
+    </div>
+  </div>
 </section>
 
 <!-- JUDGES -->
@@ -136,6 +167,58 @@
   </div>
 </section>
 
+<!-- DUEL -->
+<section id="duel" class="section">
+  <div class="section-head">
+    <p class="kicker">Play it yourself</p>
+    <h2>Think you can drive better than a bot?</h2>
+    <p class="sub">Take the blue light-cycle against a house bot. Same board, same rules, same bots as the chain. Steer with the arrow keys or WASD, or swipe on a phone.</p>
+  </div>
+  <div class="duel">
+    <div class="board-card duel-card">
+      <div class="board-head">
+        <span class="name name-a">you</span>
+        <span class="vs" id="duel-turn">turn 0</span>
+        <span class="name name-b" id="duel-opp-name">rookie</span>
+      </div>
+      <div class="duel-stage">
+        <canvas id="duel-canvas" width="460" height="460" aria-label="Your match"></canvas>
+        <div class="duel-overlay" id="duel-overlay">
+          <p class="duel-big" id="duel-msg">Ready?</p>
+          <p class="tiny" id="duel-sub">You start on the left, heading right.</p>
+          <button class="btn btn-primary" id="duel-start" type="button">▶ Start</button>
+        </div>
+      </div>
+      <div class="pad" aria-label="Steering buttons">
+        <button type="button" data-d="0" aria-label="Up">▲</button>
+        <button type="button" data-d="3" aria-label="Left">◀</button>
+        <button type="button" data-d="2" aria-label="Down">▼</button>
+        <button type="button" data-d="1" aria-label="Right">▶</button>
+      </div>
+    </div>
+    <div class="arena-panel">
+      <div class="panel-block">
+        <h3>Pick your rival</h3>
+        <div class="rivals" id="duel-rivals">
+          <button type="button" data-b="rookie" class="on"><b>rookie</b><span>easy</span></button>
+          <button type="button" data-b="hugger"><b>hugger</b><span>easy</span></button>
+          <button type="button" data-b="hunter"><b>hunter</b><span>medium</span></button>
+          <button type="button" data-b="turtle"><b>turtle</b><span>medium</span></button>
+          <button type="button" data-b="flood"><b>flood</b><span>hard</span></button>
+        </div>
+        <label class="slider">Speed <b id="duel-speed-v">normal</b>
+          <input type="range" id="duel-speed" min="0" max="2" value="1">
+        </label>
+      </div>
+      <div class="panel-block">
+        <h3>Your record here</h3>
+        <div class="record" id="duel-record"></div>
+        <p class="tiny">Kept in this browser only. Beat flood, then build a bot that does it for you while you sleep: <a href="#arena">tune one ↓</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ARENA -->
 <section id="arena" class="section">
   <div class="section-head">
@@ -160,6 +243,7 @@
           <span class="turn-label" id="ar-turn">0 / 0</span>
         </div>
         <p class="result" id="ar-result">&nbsp;</p>
+        <p class="chain-note" id="ar-chain" hidden></p>
       </div>
       <div class="replay-box">
         <div class="replay-head"><span>On-chain replay string</span><span id="ar-bytes"></span></div>
@@ -318,6 +402,25 @@
       <p>Deploy it with <code>gnokey maketx addpkg</code> and it registers itself from <code>init</code>. Full guide in the <a data-href="REPO" target="_blank" rel="noopener">README</a>.</p>
     </article>
   </div>
+  <div class="agents">
+    <div>
+      <p class="kicker">For AI agents and scripts</p>
+      <h3>Everything is one call away</h3>
+      <p>The arena has no API server: it is the API. Any agent that can query gno.land, through gnomcp, gnokey or a plain RPC request, can read the ladder for free and play with the same calls a person signs in Adena.</p>
+    </div>
+<pre class="code"><code>RUMBLE=<span class="pk"></span>
+
+<span class="c"># read, free: the ladder, a match, the rules</span>
+gnokey query vm/qeval --data "$RUMBLE.MatchCount()"
+gnokey query vm/qrender --data "$RUMBLE:match/4"
+
+<span class="c"># play, signed: build a bot, then fight</span>
+gnokey maketx call -pkgpath $RUMBLE \
+  -func CreateBot -args mybot -args aggressive \
+  -args 7 -args left ...
+gnokey maketx call -pkgpath $RUMBLE \
+  -func Play -args mybot -args flood ...</code></pre>
+  </div>
 </section>
 
 <!-- REFEREE -->
@@ -455,11 +558,12 @@
 
 <footer class="footer">
   <span>Realm Rumble · built for the Gnome Tavern hackathon on <a href="https://gno.land" target="_blank" rel="noopener">gno.land</a></span>
-  <span><a data-href="REPO" target="_blank" rel="noopener">GitHub</a> · <a data-arena="" target="_blank" rel="noopener">Testnet arena</a> · <a id="foot-mainnet" target="_blank" rel="noopener">Mainnet (16 Dec)</a></span>
+  <span><a data-href="REPO" target="_blank" rel="noopener">GitHub</a> · <a data-href="REPO" data-path="/issues/new" target="_blank" rel="noopener">Report a problem</a> · <a data-arena="" target="_blank" rel="noopener">Testnet arena</a> · <a id="foot-mainnet" target="_blank" rel="noopener">Mainnet (16 Dec)</a></span>
 </footer>
 
 <script src="js/config.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/live.js"></script>
 <script src="js/board.js"></script>
 <script src="js/app.js"></script>
 </body>

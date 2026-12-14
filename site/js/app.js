@@ -104,14 +104,26 @@
         const r = describe(m, $("hero-a").textContent, $("hero-b").textContent);
         $("hero-status").innerHTML = '<span class="res res-' + r.who + '">' + r.text + "</span>";
       } else {
-        $("hero-status").textContent = "Turn " + Math.floor(t) + " · live in your browser";
+        $("hero-status").textContent = "Turn " + Math.floor(t) + " · " + (heroLabel || "live in your browser").toLowerCase().replace(/^match/, "match");
       }
     },
     onEnd: () => { clearTimeout(heroTimer); heroTimer = setTimeout(nextHero, 2800); },
   });
+  const heroChain = []; // on-chain matches worth replaying, filled by the live section
+  let heroTurn = 0, heroLabel = "";
   function nextHero() {
     clearTimeout(heroTimer);
     let a, b, m;
+    if (heroChain.length && heroTurn++ % 2 === 0) {
+      const c = heroChain[(heroTurn >> 1) % heroChain.length];
+      $("hero-a").textContent = c.a;
+      $("hero-b").textContent = c.b;
+      heroLabel = "Match #" + c.id + ", replayed from the chain";
+      hero.load(T.replay(T.parseSeed36(c.seed), c.moves));
+      hero.play();
+      return;
+    }
+    heroLabel = "Live in your browser";
     for (let tries = 0; tries < 12; tries++) {
       a = heroNames[Math.floor(Math.random() * heroNames.length)];
       do { b = heroNames[Math.floor(Math.random() * heroNames.length)]; } while (b === a);
@@ -135,7 +147,7 @@
     turtle: { label: "turtle", ...T.HOUSE.turtle },
     hugger: { label: "hugger", ...T.HOUSE.hugger },
     rookie: { label: "rookie", ...T.HOUSE.rookie },
-    liar: { label: "liar (test bot)", make: T.liar, blurb: "A referee test bot: it always answers with direction 7, which doesn't exist." },
+    liar: { label: "liar (test bot)", make: T.liar, blurb: "A referee test bot: it plays two normal moves, then answers with direction 42, which doesn\x27t exist." },
   };
   const selA = $("ar-a"), selB = $("ar-b");
   for (const [k, f] of Object.entries(FIGHTERS)) {
@@ -174,6 +186,12 @@
   });
   function showResult() {
     const a = nameOf(current.a), b = nameOf(current.b);
+    const c = current.chain;
+    if (c && c.how === "timeout") {
+      const w = c.result === T.WIN_A ? 0 : 1;
+      $("ar-result").innerHTML = '<span class="res res-' + w + '">' + [a, b][w] + " wins (" + [b, a][w] + " timed out)</span>";
+      return;
+    }
     const r = describe(current.m, a, b);
     const note = crashNote(current.m, a, b);
     $("ar-result").innerHTML = '<span class="res res-' + r.who + '">' + r.text + "</span>" + (note ? '<span class="crash-note">' + note + "</span>" : "");
@@ -188,8 +206,35 @@
     $("ar-replay").textContent = m.replay;
     $("ar-bytes").textContent = m.replay.length + " bytes of moves";
     $("ar-seed").textContent = "seed " + m.seed.toString(36);
+    $("ar-chain").hidden = true;
     arena.load(m);
     if (autoplay) arena.play();
+  }
+  // Show a match the chain stored, rebuilt from its seed and moves. When both
+  // bots are ones this page can run, re-play them too and compare.
+  function showChainMatch(c) {
+    const m = T.replay(T.parseSeed36(c.seed), c.moves);
+    current = { a: c.a, b: c.b, m, seed: m.seed, chain: c };
+    $("ar-name-a").textContent = c.a;
+    $("ar-name-b").textContent = c.b;
+    scrub.max = m.turns.length;
+    $("ar-replay").textContent = c.moves || "(no moves: settled by timeout)";
+    $("ar-bytes").textContent = c.moves.length + " bytes of moves";
+    $("ar-seed").textContent = "seed " + c.seed;
+    let note = "On-chain match #" + c.id + " · block " + c.height.toLocaleString("en-US") + ". Rebuilt here from the seed and moves the chain stored.";
+    const runnable = (n) => FIGHTERS[n] && n !== "you";
+    if (c.how === "timeout") note += " Settled by timeout: " + (c.result === T.WIN_A ? c.b : c.a) + " never moved, and the referee gave the win to its opponent.";
+    else if (runnable(c.a) && runnable(c.b) && c.moves) {
+      const again = T.play(m.seed, FIGHTERS[c.a].make(), FIGHTERS[c.b].make());
+      note += again.replay === c.moves
+        ? ' <b class="ok">✓ Verified:</b> this page re-ran both bots from the seed and got the same moves, letter for letter.'
+        : " This page's bots played it differently, so one of them has changed since.";
+    }
+    $("ar-chain").innerHTML = note;
+    $("ar-chain").hidden = false;
+    arena.load(m);
+    arena.play();
+    $("arena").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   }
   function updateBlurb() {
     const fa = FIGHTERS[selA.value], fb = FIGHTERS[selB.value];
@@ -429,6 +474,186 @@
   const video = $("trailer-video"), cover = $("trailer-cover");
   cover.addEventListener("click", () => { cover.hidden = true; video.play(); });
   video.addEventListener("play", () => (cover.hidden = true));
+
+
+  // ---------- live from the chain ----------
+  const L = window.RRLive;
+  const MEDAL = ["🥇", "🥈", "🥉"];
+  const KIND = { code: "coded", tuned: "no-code", house: "no-code", test: "test" };
+  function parseSettings(str) {
+    const m = /^(\w+), risk (\d+)(?:, turns (left|right))?$/.exec(str || "");
+    if (!m) return null;
+    const style = T.STYLES.indexOf(m[1]);
+    if (style < 0) return null;
+    return { style, risk: +m[2], turn: m[3] === "left" ? 1 : m[3] === "right" ? 2 : 0 };
+  }
+  async function loadLive() {
+    $("live-net").textContent = L.NET.chainName + " (" + L.NET.chainId + ")";
+    try {
+      const [h, lad, ms] = await Promise.all([L.height(), L.ladder(), L.matches(12)]);
+      $("live-height").textContent = h.height.toLocaleString("en-US");
+      $("live-bar").classList.add("on");
+      const body = $("live-ladder").querySelector("tbody");
+      body.innerHTML = lad.map((e, i) =>
+        `<tr><td>${MEDAL[i] || i + 1}</td><td><a href="${L.NET.url}:bot/${encodeURIComponent(e.name)}" target="_blank" rel="noopener">${esc(e.name)}</a> <span class="kind kind-${esc(e.kind)}">${KIND[e.kind] || esc(e.kind)}</span>${e.settings ? `<span class="tiny set">${esc(e.settings)}</span>` : ""}</td><td>${esc(e.title)}</td><td><b>${e.elo}</b></td><td>${e.points}</td><td>${e.wins}-${e.losses}-${e.draws}</td></tr>`).join("");
+      // live no-code bots join the arena's fighter list
+      for (const e of lad) {
+        const st = parseSettings(e.settings);
+        if (!st || FIGHTERS[e.name]) continue;
+        FIGHTERS[e.name] = { label: e.name + " (ladder)", make: () => T.tuned(st), blurb: "A player's no-code bot on the live ladder: " + e.settings + "." };
+        selA.add(new Option(e.name + " (ladder)", e.name));
+        selB.add(new Option(e.name + " (ladder)", e.name));
+      }
+      if (ms.length) $("live-count").textContent = String(ms[0].id + 1);
+      const feed = $("live-matches");
+      feed.innerHTML = ms.map((c, i) => {
+        let res;
+        if (c.how === "pending" || c.result === T.RUNNING) res = "in progress";
+        else if (c.result === T.DRAW) res = "draw";
+        else {
+          const w = c.result === T.WIN_A ? c.a : c.b;
+          res = c.how === "timeout" ? w + " wins on time" : w + " wins";
+        }
+        const wB = c.result === T.WIN_B, e = wB ? c.eloB : c.eloA, d = e[1] - e[0];
+        const meta = c.how === "timeout" ? "settled by timeout" : c.moves.length + " turns" + (c.result === T.DRAW ? "" : " · " + (wB ? c.b : c.a) + " " + (d >= 0 ? "+" : "") + d + " Elo");
+        return `<li><button type="button" class="feed-row" data-i="${i}"><span class="fid">#${c.id}</span><span class="fvs"><span class="ca">${esc(c.a)}</span> vs <span class="cb">${esc(c.b)}</span></span><span class="fres">${esc(res)}</span><span class="fmeta">${esc(meta)}</span></button></li>`;
+      }).join("");
+      feed.querySelectorAll(".feed-row").forEach((b) => b.addEventListener("click", () => showChainMatch(ms[+b.dataset.i])));
+      // the hero alternates real on-chain matches with fresh ones
+      heroChain.push(...ms.filter((c) => c.how === "" && c.moves.length >= 15));
+      setInterval(async () => {
+        try { $("live-height").textContent = (await L.height()).height.toLocaleString("en-US"); } catch (e) { /* keep the last height */ }
+      }, 15000);
+    } catch (e) {
+      $("live-bar").classList.add("off");
+      $("live-net").textContent = "Couldn't reach " + L.NET.chainName + " just now";
+      $("live-ladder").querySelector("tbody").innerHTML = `<tr><td colspan="6" class="tiny">The node didn't answer (${esc(e.message)}). <a href="${L.NET.url}" target="_blank" rel="noopener">Open the ladder in gnoweb ↗</a></td></tr>`;
+      $("live-matches").innerHTML = "";
+    }
+  }
+  loadLive();
+
+  // ---------- duel: a person against a house bot ----------
+  const duelBoard = new Board($("duel-canvas"));
+  const SPEEDS = [[380, "relaxed"], [270, "normal"], [190, "fast"]];
+  const duel = { opp: "rookie", tick: 270, g: null, bot: null, dir: T.RIGHT, queue: [], m: null, timer: 0, raf: 0, last: 0, on: false };
+  let record = {};
+  try { record = JSON.parse(localStorage.getItem("rr-duel") || "{}"); } catch (e) { record = {}; }
+  function renderRecord() {
+    const opps = ["rookie", "hugger", "hunter", "turtle", "flood"];
+    $("duel-record").innerHTML = opps.map((o) => {
+      const r = record[o] || [0, 0, 0];
+      return `<div class="rec"><b>${o}</b><span class="rw">${r[0]}W</span><span class="rl">${r[1]}L</span><span class="rd">${r[2]}D</span></div>`;
+    }).join("");
+  }
+  $("duel-rivals").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    if (duel.on) return;
+    $("duel-rivals").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    duel.opp = b.dataset.b;
+    $("duel-opp-name").textContent = duel.opp;
+    resetDuel();
+  }));
+  $("duel-speed").addEventListener("input", (e) => {
+    const [ms, label] = SPEEDS[+e.target.value];
+    duel.tick = ms;
+    $("duel-speed-v").textContent = label;
+  });
+  function resetDuel() {
+    duel.g = new T.Game(randSeed());
+    duel.m = { seed: duel.g.seed, start: duel.g.cells.slice(), starts: [duel.g.pos[0].slice(), duel.g.pos[1].slice()], turns: [], replay: "" };
+    duelBoard.load(duel.m);
+    $("duel-turn").textContent = "turn 0";
+  }
+  function steer(d) {
+    if (!duel.on) return;
+    const last = duel.queue.length ? duel.queue[duel.queue.length - 1] : duel.dir;
+    if (d === last || duel.queue.length >= 2) return;
+    duel.queue.push(d);
+  }
+  function startDuel() {
+    resetDuel();
+    duel.bot = T.HOUSE[duel.opp].make();
+    duel.dir = T.RIGHT;
+    duel.queue = [];
+    $("duel-overlay").hidden = true;
+    let n = 3;
+    const count = $("duel-count") || Object.assign(document.createElement("div"), { id: "duel-count", className: "duel-count" });
+    $("duel-canvas").parentNode.appendChild(count);
+    count.hidden = false;
+    count.textContent = n;
+    const cd = setInterval(() => {
+      n--;
+      if (n > 0) { count.textContent = n; return; }
+      clearInterval(cd);
+      count.hidden = true;
+      duel.on = true;
+      duel.last = performance.now();
+      duel.timer = setInterval(stepDuel, duel.tick);
+      const draw = (now) => {
+        if (!duel.m) return;
+        duelBoard.t = Math.max(0, duel.m.turns.length - 1 + Math.min(1, (now - duel.last) / duel.tick));
+        duelBoard.draw();
+        if (duel.on) duel.raf = requestAnimationFrame(draw);
+      };
+      duel.raf = requestAnimationFrame(draw);
+    }, 600);
+  }
+  function stepDuel() {
+    const g = duel.g;
+    if (duel.queue.length) duel.dir = duel.queue.shift();
+    const a = duel.dir;
+    let b;
+    try { b = duel.bot.move(g.view(1)); } catch (e) { b = T.NOMOVE; }
+    const crash = g.apply(a, b);
+    duel.m.turns.push({ moves: [a, b], pos: [g.pos[0].slice(), g.pos[1].slice()], crash });
+    duel.m.replay += String.fromCharCode(65 + a * 5 + (b >= 0 && b <= 3 ? b : 4));
+    duel.last = performance.now();
+    $("duel-turn").textContent = "turn " + g.turn;
+    if (g.over()) endDuel();
+  }
+  function endDuel() {
+    clearInterval(duel.timer);
+    duel.on = false;
+    cancelAnimationFrame(duel.raf);
+    duelBoard.t = duel.m.turns.length;
+    duelBoard.draw();
+    const g = duel.g, r = record[duel.opp] || [0, 0, 0];
+    let msg, sub;
+    if (g.result === T.WIN_A) { r[0]++; msg = "You beat " + duel.opp + "!"; sub = duel.opp === "flood" ? "You beat the strongest house bot. Now teach a bot to do it." : "Try a harder rival."; }
+    else if (g.result === T.WIN_B) { r[1]++; msg = duel.opp + " wins"; sub = "You crashed on turn " + g.turn + ". Bots never blink."; }
+    else { r[2]++; msg = "Draw"; sub = g.turn >= T.MAX_TURNS ? "Both still moving after 60 turns." : "You crashed together."; }
+    record[duel.opp] = r;
+    try { localStorage.setItem("rr-duel", JSON.stringify(record)); } catch (e) { /* private mode */ }
+    renderRecord();
+    $("duel-msg").textContent = msg;
+    $("duel-sub").textContent = sub + " Your match in the chain's format: " + duel.m.replay.length + " letters.";
+    $("duel-start").textContent = "▶ Play again";
+    $("duel-overlay").hidden = false;
+  }
+  $("duel-start").addEventListener("click", startDuel);
+  const KEYS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
+  document.addEventListener("keydown", (e) => {
+    if (!duel.on || !(e.code in KEYS)) return;
+    e.preventDefault();
+    steer(KEYS[e.code]);
+  });
+  document.querySelectorAll(".pad button").forEach((b) => b.addEventListener("click", () => steer(+b.dataset.d)));
+  let touch = null;
+  const stage = $("duel-canvas");
+  stage.addEventListener("touchstart", (e) => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  stage.addEventListener("touchmove", (e) => { if (duel.on) e.preventDefault(); }, { passive: false });
+  stage.addEventListener("touchend", (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+    touch = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+  });
+  resetDuel();
+  renderRecord();
+
+  // ---------- agents: fill in the package path ----------
+  document.querySelectorAll(".pk").forEach((el) => (el.textContent = RR.PKG_PATH));
 
   // ---------- go ----------
   $("bd-desc").textContent = STYLE_DESC[0];
