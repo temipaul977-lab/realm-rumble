@@ -252,7 +252,7 @@
   }
 
   // the referee's test bots
-  const liar = () => ({ move: () => 7 });
+  const liar = () => ({ move: (v) => (v.turn() >= 2 ? 42 : v.heading()) });
 
   const HOUSE = {
     flood: { make: flood, kind: "code", blurb: "Flood-fills the board and claims the most territory. The strongest house bot." },
@@ -280,9 +280,31 @@
     return { seed: g.seed, start, starts, turns, replay, result: g.result, length: g.turn };
   }
 
+  // Rebuild a stored match from its seed and replay string, the way the
+  // arena does (trails.Replay): one letter per turn, both moves in it.
+  function replay(seed, moves) {
+    const g = new Game(seed);
+    const start = g.cells.slice(), starts = [g.pos[0].slice(), g.pos[1].slice()];
+    const turns = [];
+    for (let i = 0; i < moves.length && !g.over(); i++) {
+      const v = moves.charCodeAt(i) - 65;
+      const a = v >= 0 && v <= 24 ? Math.floor(v / 5) : NOMOVE;
+      const b = v >= 0 && v <= 24 ? v % 5 : NOMOVE;
+      const crash = g.apply(a, b);
+      turns.push({ moves: [a, b], pos: [g.pos[0].slice(), g.pos[1].slice()], crash });
+    }
+    return { seed: g.seed, start, starts, turns, replay: moves, result: g.result, length: g.turn };
+  }
+
+  function parseSeed36(s) {
+    let n = 0n;
+    for (const c of s) n = n * 36n + BigInt(parseInt(c, 36));
+    return BigInt.asUintN(64, n);
+  }
+
   root.Trails = {
     W, H, MAX_TURNS, UP, RIGHT, DOWN, LEFT, NOMOVE, DX, DY,
     RUNNING, WIN_A, WIN_B, DRAW, STYLES, TURN_NONE, TURN_LEFT, TURN_RIGHT,
-    Game, tuned, rookie, hugger, flood, liar, HOUSE, play,
+    Game, tuned, rookie, hugger, flood, liar, HOUSE, play, replay, parseSeed36,
   };
 })(typeof window !== "undefined" ? window : globalThis);
