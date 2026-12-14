@@ -659,33 +659,35 @@
   const root = document.documentElement;
   const navBar = document.querySelector(".nav");
   const navH = () => navBar.getBoundingClientRect().height;
-  const setNavH = () => root.style.setProperty("--nav-h", Math.round(navH()) + "px");
+  const setNavH = () => root.style.setProperty("--nav-h", Math.ceil(navH()) + "px");
   setNavH();
   window.addEventListener("resize", setNavH);
   function landOn(id, smooth) {
     const el = id === "top" ? document.body : document.getElementById(id);
     if (!el) return false;
     const y = id === "top" ? 0 : el.getBoundingClientRect().top + window.scrollY - navH();
-    window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? "smooth" : "auto" });
+    window.scrollTo({ top: Math.max(0, Math.ceil(y)), behavior: smooth ? "smooth" : "auto" });
     return true;
   }
   // content above (the live ladder, fonts, images) can still be growing while
   // we scroll, so check where the section ended up and settle it exactly
   let settleTimer = null;
-  function settle(id) {
+  function settle(id, first, tries) {
     clearTimeout(settleTimer);
-    let tries = 0;
+    let n = 0;
     const check = () => {
       const el = document.getElementById(id);
       if (!el) return;
       const off = el.getBoundingClientRect().top - navH();
-      if (Math.abs(off) > 2) landOn(id, false);
-      if (++tries < 3) settleTimer = setTimeout(check, 500);
+      if (off > 0.5 || off < -2) landOn(id, false);
+      if (++n < tries) settleTimer = setTimeout(check, 400);
     };
-    settleTimer = setTimeout(check, 900);
+    settleTimer = setTimeout(check, first);
   }
-  window.addEventListener("wheel", () => clearTimeout(settleTimer), { passive: true });
-  window.addEventListener("touchstart", () => clearTimeout(settleTimer), { passive: true });
+  const stopSettle = () => clearTimeout(settleTimer);
+  window.addEventListener("wheel", stopSettle, { passive: true });
+  window.addEventListener("touchstart", stopSettle, { passive: true });
+  window.addEventListener("keydown", stopSettle);
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -693,11 +695,20 @@
     if (!id || !landOn(id, true)) return;
     e.preventDefault();
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-    if (id !== "top") settle(id);
+    if (id !== "top") settle(id, 900, 3);
   });
+  // opened with a #section link (or reloaded on one): the browser may put the
+  // page back where it was before, so go to the section ourselves
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   if (location.hash.length > 1) {
     const id = decodeURIComponent(location.hash.slice(1));
-    window.addEventListener("load", () => { landOn(id, false); settle(id); });
+    if (document.getElementById(id)) {
+      root.style.scrollBehavior = "auto";
+      landOn(id, false);
+      settle(id, 150, 12);
+      window.addEventListener("load", () => { landOn(id, false); settle(id, 150, 8); });
+      setTimeout(() => { root.style.scrollBehavior = ""; }, 4000);
+    }
   }
 
   // ---------- go ----------

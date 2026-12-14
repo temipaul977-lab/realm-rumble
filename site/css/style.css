@@ -416,3 +416,25 @@ input[type=range] { accent-color: var(--a); }
 .agents .code { font-size: 0.75rem; }
 .code .pk { color: var(--y); }
 .agents p.kicker { color: var(--a); }
+
+/* compact hero: title, pitch, buttons and the facts fit on a laptop screen
+   (1366×768) without scrolling */
+.hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); padding: 18px 0 14px; }
+.hero-board { width: 100%; max-width: 350px; justify-self: end; }
+.hero .board-card { padding: 12px; border-radius: 18px; }
+.hero .board-head { padding: 0 6px 8px; }
+.hero .board-foot { padding: 8px 6px 0; min-height: 28px; font-size: 0.86rem; }
+.hero .board-note { font-size: 0.84rem; margin-top: 10px; }
+.eyebrow { margin-bottom: 12px; }
+.title { font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: 0.9; width: fit-content; }
+.lede { font-size: clamp(1rem, 1.3vw, 1.1rem); margin: 14px 0 18px; }
+.hero .btn { padding: 11px 16px; font-size: 0.92rem; }
+.net-row { margin-top: 14px; }
+.stats { margin: 4px 0 16px; }
+.stat { padding: 12px 18px; gap: 0; }
+.stat span { font-size: 0.85rem; line-height: 1.35; }
+.stat b { font-size: 1.6rem; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-top: 20px; }
+  .hero-board { justify-self: center; max-width: 440px; }
+}
