@@ -146,7 +146,14 @@ func mix(h, id uint64, a, b string) uint64 {
 // returns its id. If either bot panics or runs out of gas, the transaction
 // fails and nothing is recorded; such a bot can still be beaten through a
 // stepped match (Start, Step, Claim).
+//
+// Play must be called directly from a wallet. The map seed is known before
+// the match, so a realm in between could play the match in advance and only
+// go ahead when its bot wins.
 func Play(cur realm, a, b string) int {
+	if !cur.Previous().IsUser() {
+		panic("call Play directly from your wallet, not through another realm")
+	}
 	m := newMatch(a, b, false)
 	ea, eb := mustBot(a), mustBot(b)
 	g := trails.NewGame(m.Seed)
@@ -163,21 +170,36 @@ func Play(cur realm, a, b string) int {
 
 // Start opens a stepped match between a and b and returns its id. Only the
 // owner of one of the two bots can start one, and must call Start directly
-// (a call or a run), so that no realm in between can start one in their name. Anyone can then advance it with
-// Step. If the bot to move can't (its Step transaction keeps failing because
-// it panics or burns too much gas), its opponent wins with Claim once
-// MoveDeadline blocks have passed.
+// (a call or a run), so that no realm in between can start one in their name.
+// At least one bot must be a coded bot: no-code bots can't crash, so two of
+// them play with Play. Anyone can then advance the match with Step. The
+// arena makes every no-code bot's move itself, straight away, so the bot
+// waiting to move is always a coded bot. If it can't move (its Step
+// transaction keeps failing because it panics or burns too much gas), its
+// opponent wins with Claim once MoveDeadline blocks have passed.
 func Start(cur realm, a, b string) int {
 	who := cur.Previous().Address()
 	if mustBot(a).Owner != who && mustBot(b).Owner != who {
 		panic("only the owner of one of the two bots can start a stepped match")
 	}
+	if !canFail(a) && !canFail(b) {
+		panic("stepped matches are for coded bots, which can crash or stall. Two no-code bots can't: use Play")
+	}
 	m := newMatch(a, b, true)
 	m.How = "pending"
-	running.Set(strconv.Itoa(m.ID), &live{m: m, pending: -1, lastMove: m.Height})
+	l := &live{m: m, pending: -1, lastMove: m.Height}
+	running.Set(strconv.Itoa(m.ID), l)
 	store(m)
+	settle(l, trails.NewGame(m.Seed), m.Height)
 	chain.Emit("MatchStarted", "id", strconv.Itoa(m.ID), "a", a, "b", b)
 	return m.ID
+}
+
+// canFail reports whether a bot runs its own code, and so might panic or
+// burn gas. No-code bots run the arena's tested strategy and can't.
+func canFail(name string) bool {
+	k := mustBot(name).Kind
+	return k == KindCode || k == KindTest
 }
 
 func mustLive(id int) *live {
@@ -189,31 +211,60 @@ func mustLive(id int) *live {
 }
 
 // Step makes the next bot move in a stepped match: A's move, then B's move,
-// which completes the turn. It returns the match status in words.
+// which completes the turn. Moves of no-code bots are made in the same
+// transaction, so each Step runs exactly one coded bot. It returns the match
+// status in words.
 func Step(cur realm, id int) string {
 	l := mustLive(id)
 	m := l.m
 	g := trails.Replay(m.Seed, m.Moves, -1)
-	h := runtime.ChainHeight()
 	if l.pending < 0 {
 		l.pending = int(mustBot(m.A).Bot.Move(g.ViewFor(0)))
-		l.lastMove = h
-		return m.A + " has moved, " + m.B + " to move"
+	} else {
+		completeTurn(l, g)
 	}
+	return settle(l, g, runtime.ChainHeight())
+}
+
+// completeTurn plays B's move against A's pending move.
+func completeTurn(l *live, g *trails.Game) {
+	m := l.m
 	da := trails.Dir(l.pending)
 	db := mustBot(m.B).Bot.Move(g.ViewFor(1))
 	g.Apply(da, db)
 	m.Moves = trails.EncodeMoves(m.Moves, da, db)
 	l.pending = -1
+}
+
+// settle runs after a move lands. It makes any moves that belong to no-code
+// bots, so that the bot left to move is a coded bot and a timeout can only
+// ever be that bot's fault, then stores the match or finishes it.
+func settle(l *live, g *trails.Game, h int64) string {
+	m := l.m
 	l.lastMove = h
+	for !g.Over() {
+		if l.pending < 0 {
+			if canFail(m.A) {
+				break
+			}
+			l.pending = int(mustBot(m.A).Bot.Move(g.ViewFor(0)))
+		}
+		if canFail(m.B) {
+			break
+		}
+		completeTurn(l, g)
+	}
 	if g.Over() {
 		m.How = ""
 		finish(m, g)
-		running.Remove(strconv.Itoa(id))
+		running.Remove(strconv.Itoa(m.ID))
 		store(m)
 		return outcome(m)
 	}
 	store(m)
+	if l.pending >= 0 {
+		return m.A + " has moved, " + m.B + " to move"
+	}
 	return "turn " + strconv.Itoa(g.Turn) + " played, " + m.A + " to move"
 }
 
