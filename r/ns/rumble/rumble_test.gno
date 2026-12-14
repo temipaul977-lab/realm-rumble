@@ -237,7 +237,8 @@ func TestPagesRender(t *testing.T) {
 	}
 	uassert.True(t, strings.Contains(Render("build"), "Create hugger bot"))
 	uassert.True(t, strings.Contains(Render("code"), "func (Bot) Move"))
-	uassert.True(t, strings.Contains(Render("match/0"), "Turn "))
+	uassert.True(t, strings.Contains(Render("match/0"), "on a loop"))
+	uassert.True(t, strings.Contains(Render("match/0"), "data:image/svg+xml;base64,"))
 	uassert.True(t, strings.Contains(Render("match/0?t=1"), "Turn 1 of"))
 	uassert.True(t, strings.Contains(Render("match/9999"), "Not found"))
 	uassert.True(t, strings.Contains(Render("bot/ghost"), "Not found"))

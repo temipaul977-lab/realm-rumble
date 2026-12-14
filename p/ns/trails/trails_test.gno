@@ -1,6 +1,9 @@
 package trails
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestStartIsSymmetric(t *testing.T) {
 	for seed := uint64(0); seed < 50; seed++ {
@@ -219,5 +222,27 @@ func TestTunedBadSettingsStillMoves(t *testing.T) {
 	d := Tuned{Settings{Style: 99, Risk: -4}}.Move(g.ViewFor(0))
 	if d < Up || d > Left {
 		t.Fatal("invalid move from bad settings")
+	}
+}
+
+func TestSVG(t *testing.T) {
+	// a game where A runs straight into the right edge
+	moves := ""
+	for i := 0; i < 12; i++ {
+		moves = EncodeMoves(moves, Right, Up)
+	}
+	still := SVG(7, moves, 3, false, "a", "b")
+	if !strings.HasPrefix(still, "<svg") || !strings.HasSuffix(still, "</svg>") {
+		t.Fatal("not an svg")
+	}
+	if strings.Contains(still, "<animate") {
+		t.Error("a still picture must not animate")
+	}
+	anim := SVG(7, moves, -1, true, "a", "b")
+	if !strings.Contains(anim, "<animate") || !strings.Contains(anim, "<polygon") {
+		t.Error("the replay should animate and show a crash")
+	}
+	if !strings.HasPrefix(SVGDataURI(anim), "data:image/svg+xml;base64,") {
+		t.Error("bad data uri")
 	}
 }

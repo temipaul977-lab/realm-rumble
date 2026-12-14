@@ -108,6 +108,18 @@ func renderHome() string {
 	}
 	sb.WriteString("**Start here:** " + link("👀 Watch a match", watch) +
 		" · " + link("🧩 Build a bot without code", "build") + " · " + link("⌨️ Write a bot in code", "code") + "\n\n")
+	// the longest recent match that someone won, playing on a loop
+	var star *Match
+	for id := total - 1; id >= 0 && id >= total-10; id-- {
+		m := GetMatch(id)
+		if m.How == "" && m.Result != trails.Draw && (star == nil || len(m.Moves) > len(star.Moves)) {
+			star = m
+		}
+	}
+	if star != nil {
+		sb.WriteString("![Featured match](" + trails.SVGDataURI(trails.SVG(star.Seed, star.Moves, -1, true, star.A, star.B)) + ")\n\n")
+		sb.WriteString("*Featured: " + matchLink(star.ID, "match #"+strconv.Itoa(star.ID)) + ", " + outcome(star) + ".*\n\n")
+	}
 	lad := ladder()
 	sb.WriteString(plural(len(lad), "bot") + " on the ladder · " + plural(total, "match") + " played · " + link("how the referee handles broken bots", "referee") + "\n\n")
 
@@ -118,7 +130,11 @@ func renderHome() string {
 		if b := badges(e); b != "" {
 			name += " " + b
 		}
-		sb.WriteString("| " + strconv.Itoa(i+1) + " | " + name + " | " + Title(e.Elo) + " | **" + strconv.Itoa(e.Elo) + "** | " +
+		place := strconv.Itoa(i + 1)
+		if i < 3 && e.Wins > 0 {
+			place = []string{"🥇", "🥈", "🥉"}[i]
+		}
+		sb.WriteString("| " + place + " | " + name + " | " + Title(e.Elo) + " | **" + strconv.Itoa(e.Elo) + "** | " +
 			strconv.Itoa(e.Points) + " | " + strconv.Itoa(e.Wins) + "-" + strconv.Itoa(e.Losses) + "-" + strconv.Itoa(e.Draw) + " |\n")
 	}
 	sb.WriteString("\n📜 coded bot (source is public) · 🧩 no-code bot · ")
@@ -241,6 +257,7 @@ func renderMatch(id, t int) string {
 	}
 	m := GetMatch(id)
 	turns := len(m.Moves)
+	animate := t < 0 // no turn asked for: show the whole match playing
 	if t < 0 || t > turns {
 		t = turns
 	}
@@ -250,15 +267,23 @@ func renderMatch(id, t int) string {
 	}
 	var sb strings.Builder
 	sb.WriteString("# Match #" + strconv.Itoa(id) + "\n\n" + link("← Ladder", "") + "\n\n")
-	sb.WriteString(trails.EmojiHeadA + " " + botLink(m.A) + " (" + strconv.Itoa(m.EloA[0]) + ") vs " +
-		trails.EmojiHeadB + " " + botLink(m.B) + " (" + strconv.Itoa(m.EloB[0]) + ")\n\n")
+	sb.WriteString("🔵 " + botLink(m.A) + " (" + strconv.Itoa(m.EloA[0]) + ") vs 🟠 " + botLink(m.B) + " (" + strconv.Itoa(m.EloB[0]) + ")\n\n")
 	sb.WriteString("**" + outcome(m) + "**")
 	if m.How != "pending" {
 		sb.WriteString(" · Elo " + m.A + " " + delta(m.EloA) + ", " + m.B + " " + delta(m.EloB))
 	}
-	sb.WriteString("\n\n" + trails.Board(g) + "\nTurn " + strconv.Itoa(t) + " of " + strconv.Itoa(turns) + "\n\n")
+	sb.WriteString("\n\n![Match #" + strconv.Itoa(id) + "](" + trails.SVGDataURI(trails.SVG(m.Seed, m.Moves, t, animate, m.A, m.B)) + ")\n\n")
 	nav := func(to int, label string) string {
 		return link(label, "match/"+strconv.Itoa(id)+"?t="+strconv.Itoa(to))
+	}
+	if animate {
+		sb.WriteString("▶️ The whole match, on a loop (" + plural(turns, "turn") + ").")
+		if turns > 0 {
+			sb.WriteString(" Step through it: " + nav(0, "⏮ start") + " · " + nav(turns, "end ⏭"))
+		}
+		sb.WriteString("\n\n")
+	} else {
+		sb.WriteString("**Turn " + strconv.Itoa(t) + " of " + strconv.Itoa(turns) + "** · " + link("▶️ watch it play", "match/"+strconv.Itoa(id)) + "\n\n")
 	}
 	var navs []string
 	if t > 0 {
@@ -267,7 +292,9 @@ func renderMatch(id, t int) string {
 	if t < turns {
 		navs = append(navs, nav(t+1, "next ▶"), nav(turns, "end ⏭"))
 	}
-	sb.WriteString(strings.Join(navs, " · ") + "\n\n")
+	if !animate {
+		sb.WriteString(strings.Join(navs, " · ") + "\n\n")
+	}
 	if m.How == "pending" {
 		who, left := waiting(m)
 		sb.WriteString("This is a stepped match: one bot move per transaction. **" + who + "** to move")

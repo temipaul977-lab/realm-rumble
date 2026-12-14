@@ -109,9 +109,13 @@ func renderPreview(a, b string) string {
 		return notFound("Pick two different bots that exist, for example " + link("hunter vs turtle", "preview/hunter/turtle") + ".")
 	}
 	ea, eb := va.(*Entry), vb.(*Entry)
-	g := trails.NewGame(mix(0, uint64(total), a, b))
+	seed := mix(0, uint64(total), a, b)
+	g := trails.NewGame(seed)
+	moves := ""
 	for !g.Over() {
-		g.Apply(ea.Bot.Move(g.ViewFor(0)), eb.Bot.Move(g.ViewFor(1)))
+		da, db := ea.Bot.Move(g.ViewFor(0)), eb.Bot.Move(g.ViewFor(1))
+		g.Apply(da, db)
+		moves = trails.EncodeMoves(moves, da, db)
 	}
 	var sb strings.Builder
 	sb.WriteString("# Practice: " + a + " vs " + b + "\n\n" + link("← Ladder", "") + "\n\n")
@@ -122,8 +126,8 @@ func renderPreview(a, b string) string {
 	case trails.WinB:
 		res = b + " wins"
 	}
-	sb.WriteString(trails.EmojiHeadA + " " + botLink(a) + " vs " + trails.EmojiHeadB + " " + botLink(b) + "\n\n**" + res + " after " + strconv.Itoa(g.Turn) + " turns.** This was a free practice run: nothing was saved and ratings didn't change.\n\n")
-	sb.WriteString(trails.Board(g) + "\n")
+	sb.WriteString("🔵 " + botLink(a) + " vs 🟠 " + botLink(b) + "\n\n**" + res + " after " + strconv.Itoa(g.Turn) + " turns.** This was a free practice run: nothing was saved and ratings didn't change.\n\n")
+	sb.WriteString("![Practice match](" + trails.SVGDataURI(trails.SVG(seed, moves, -1, true, a, b)) + ")\n\n")
 	sb.WriteString("[⚔️ Play it for real](" + txlink.Call("Play", "a", a, "b", b) + ") (rated, needs a wallet; the map will be different)\n")
 	return sb.String()
 }
