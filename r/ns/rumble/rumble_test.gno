@@ -128,6 +128,12 @@ func TestPlayRecordsMatch(cur realm, t *testing.T) {
 	// the stored replay reproduces the result
 	g := trails.Replay(m.Seed, m.Moves, -1)
 	uassert.Equal(t, m.Result, g.Result)
+	// a realm in between could see the seed and only play matches it wins
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/eve/picker"))
+	uassert.AbortsContains(t, cur, "call Play directly", func() {
+		Play(cross(cur), "hunter", "turtle")
+	})
+	testing.SetRealm(testing.NewUserRealm(bob))
 	uassert.AbortsWithMessage(t, cur, "a bot can't play itself: pick two different bots", func() {
 		Play(cross(cur), "hunter", "hunter")
 	})
@@ -171,8 +177,10 @@ func TestSteppedMatchTimeout(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(bob))
 	id := Start(cross(cur), "boom", "hunter")
 	uassert.Equal(t, "in progress", outcome(GetMatch(id)))
-	// two full turns, then boom panics on its third move
-	for i := 0; i < 4; i++ {
+	// hunter is a no-code bot, so the arena makes its moves itself: each Step
+	// is one of boom's moves and completes a turn. Two full turns, then boom
+	// panics on its third move.
+	for i := 0; i < 2; i++ {
 		Step(cross(cur), id)
 	}
 	uassert.AbortsContains(t, cur, "boom", func() {
@@ -191,11 +199,35 @@ func TestSteppedMatchTimeout(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(Render("referee"), "boom timed out"))
 }
 
+// A bot that can't fail must never lose on time just because nobody stepped
+// its match: otherwise anyone could beat the leader by starting a stepped
+// match and waiting.
+func TestNoTimeoutForNoCodeBots(cur realm, t *testing.T) {
+	eve := testutils.TestAddress("eve")
+	testing.SetOriginCaller(eve)
+	testing.SetRealm(testing.NewUserRealm(eve))
+	CreateBot(cross(cur), "evebot", "balanced", 5, "none")
+	uassert.AbortsContains(t, cur, "Two no-code bots can't", func() {
+		Start(cross(cur), "turtle", "evebot")
+	})
+	// against a coded bot, the no-code side is never the one waiting
+	testing.SetOriginCaller(bob)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	id := Start(cross(cur), "turtle", "straight")
+	who, _ := waiting(GetMatch(id))
+	uassert.Equal(t, "straight", who)
+	testing.SkipHeights(MoveDeadline + 1)
+	uassert.Equal(t, "turtle wins (straight timed out)", Claim(cross(cur), id))
+}
+
 func TestCopyBotAndAncestorCredit(cur realm, t *testing.T) {
 	testing.SetOriginCaller(bob)
 	testing.SetRealm(testing.NewUserRealm(bob))
 	uassert.AbortsContains(t, cur, "is a coded bot", func() {
 		CopyBot(cross(cur), "copycat", "straight")
+	})
+	uassert.AbortsContains(t, cur, "is a coded bot", func() {
+		CopyBot(cross(cur), "copycat", "boom") // a test bot is coded too
 	})
 	CopyBot(cross(cur), "kitten", "turtle")
 	k := GetBot("kitten")

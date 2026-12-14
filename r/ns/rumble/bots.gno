@@ -133,7 +133,7 @@ func CreateBot(cur realm, name, style string, risk int, turn string) {
 // no-code bot, recorded as its child in the family tree. Tune it afterwards.
 func CopyBot(cur realm, name, parent string) {
 	p := mustBot(parent)
-	if p.Kind == KindCode {
+	if p.Kind == KindCode || p.Kind == KindTest {
 		panic(parent + " is a coded bot: copy its source code instead, then register it with RegisterCopy")
 	}
 	createTuned(cur.Previous().Address(), name, p.Settings, parent)

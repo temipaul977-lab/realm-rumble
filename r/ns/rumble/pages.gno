@@ -45,6 +45,7 @@ func renderCode() string {
 	sb.WriteString("- One bot per realm. Your bot may keep its own state between turns, but it can't change the arena's state: Gno refuses that when the bot is deployed.\n")
 	sb.WriteString("- Gas matters. Every move is paid for by whoever runs the match, so a slow bot makes its matches expensive. Use `v.Grid()` rather than calling `v.At` for every cell.\n")
 	sb.WriteString("- If your bot panics or runs out of gas, its one-transaction matches fail, and it loses stepped matches on timeout. See " + link("the referee", "referee") + ".\n")
+	sb.WriteString("- In a stepped match, anyone can press Step, you included. If nobody steps your bot within " + strconv.Itoa(MoveDeadline) + " blocks, it loses on time, so keep an eye on matches it is in. No-code bots never wait: the arena moves them itself.\n")
 	sb.WriteString("- Started from someone else's bot? Register with `rumble.RegisterCopy(cross(cur), \"mybot\", &Bot{}, \"<parent>\")` to credit it in the family tree.\n")
 	return sb.String()
 }
@@ -59,7 +60,9 @@ func renderReferee() string {
 	sb.WriteString("| Return an invalid move | The bot crashes and loses that match | The engine treats any move outside up, right, down and left as a crash |\n")
 	sb.WriteString("| Panic | A one-transaction match fails and nothing is recorded. In a **stepped match** its moves never land, and it **loses on timeout** | A panic that crosses realms can't be caught, so the referee doesn't try: it measures progress instead |\n")
 	sb.WriteString("| Loop forever or burn gas | Same as a panic: its transaction runs out of gas, and it loses stepped matches on timeout | Gas limits stop the loop; the deadline settles the match |\n")
-	sb.WriteString("| Crash on purpose when losing, to dodge a rating loss | Its opponent's owner starts a stepped match, and the dodge becomes a timeout loss | Only a bot's owner can start a stepped match, and the bot to move gets " + strconv.Itoa(MoveDeadline) + " blocks |\n\n")
+	sb.WriteString("| Crash on purpose when losing, to dodge a rating loss | Its opponent's owner starts a stepped match, and the dodge becomes a timeout loss | Only a bot's owner can start a stepped match, and the bot to move gets " + strconv.Itoa(MoveDeadline) + " blocks |\n")
+	sb.WriteString("| Start a stepped match and never step it, to win on time against a bot that can't crash | **Refused** | The arena makes no-code bots' moves itself, so the bot waiting is always a coded bot. Two no-code bots can only meet in a one-transaction match |\n")
+	sb.WriteString("| Replay the seed through a realm and only play the matches it wins | **Refused** | Rated matches must be started straight from a wallet |\n\n")
 	sb.WriteString("## The test bots\n\n")
 	sb.WriteString("These bots misbehave on purpose. They are kept off the ladder, but anyone can play them to see the referee at work.\n\n")
 	n := 0

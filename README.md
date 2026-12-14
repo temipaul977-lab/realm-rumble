@@ -134,6 +134,8 @@ page:
 | Infinite loop | `looper` | It runs out of gas, which is handled the same way as a panic. |
 | Illegal move | `liar` | An invalid direction counts as a crash. It loses. |
 | Edits its own rating | `cheater` | Gno refuses: a bot runs with its own realm's storage and can't write to the arena's state. |
+| Starts a stepped match and never steps it, to win on time | any player | Refused: the arena moves no-code bots itself, so only a coded bot can ever be waiting, and two no-code bots can only meet in `Play`. |
+| Replays the known seed through a realm and only plays the matches it wins | any realm | Refused: `Play` must be called straight from a wallet. |
 
 Test bots are kept off the ladder.
 
@@ -147,7 +149,7 @@ a broken bot loses on time instead of blocking the match.
 | Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages live: [deploy record with tx hashes](docs/testnet-deploy.md) |
 | Mainnet deploy transactions | _pending: deploying 16 Dec_ |
 | Referee attacks in action | crasher, looper and cheater lose stepped matches on timeout (testnet matches #12 to #14): [record](docs/testnet-deploy.md#enabled-and-seeded-14-dec) |
-| Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 13 tests, all passing |
+| Tests | `p/…/trails`: 16 tests · `r/…/rumble`: 14 tests, all passing |
 
 ## Run it locally
 
