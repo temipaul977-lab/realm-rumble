@@ -1,5 +1,13 @@
 # Launch day
 
+> **Testnet note (14 Dec):** onyx-1 refuses `maketx run` from ordinary
+> accounts. What worked there: the same calls (12 `Play`, then 3 `Start`)
+> built as one unsigned multi-message `MsgCall` transaction, signed once with
+> `gnokey sign` and sent with `gnokey broadcast`; then, after 100 blocks, one
+> transaction with `Claim(12)`, `Claim(13)`, `Claim(14)`. Use that route on
+> mainnet too unless `maketx run` is allowed there. The `.gno` scripts below
+> document what each transaction does.
+
 What to run once gno.land enables the packages, so the arena isn't empty when
 judges arrive. Every step is one `gnokey` command and one password. Run them
 from the `deploy` folder, where `launch\` sits next to `p\` and `r\`.
