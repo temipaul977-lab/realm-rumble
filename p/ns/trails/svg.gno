@@ -66,20 +66,57 @@ func SVG(seed uint64, replay string, upTo int, animate bool, nameA, nameB string
 	if animate {
 		upTo = -1
 	}
+	var sb strings.Builder
+	sb.WriteString("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + itoa(side) + " " + itoa(tall) + "' width='" + itoa(side) + "' height='" + itoa(tall) + "' font-family='Inter,Segoe UI,Helvetica,Arial,sans-serif'>")
+	sb.WriteString(defs())
+	sb.WriteString("<rect width='" + itoa(side) + "' height='" + itoa(tall) + "' rx='18' fill='url(#bg)'/>")
+	board(&sb, seed, replay, upTo, animate, nameA, nameB)
+	sb.WriteString("</svg>")
+	return sb.String()
+}
+
+// Banner draws the arena's title card: the name, a tagline and a few facts
+// on the left, and a match playing on a loop on the right. moves may be
+// empty, for an empty board.
+func Banner(facts []string, seed uint64, replay, nameA, nameB string) string {
+	const bw = 1080
+	var sb strings.Builder
+	sb.WriteString("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + itoa(bw) + " " + itoa(tall) + "' width='" + itoa(bw) + "' height='" + itoa(tall) + "' font-family='Inter,Segoe UI,Helvetica,Arial,sans-serif'>")
+	sb.WriteString(defs())
+	sb.WriteString("<linearGradient id='title' x1='0' x2='1'><stop offset='0' stop-color='" + ColorA + "'/><stop offset='1' stop-color='" + ColorB + "'/></linearGradient>")
+	sb.WriteString("<rect width='" + itoa(bw) + "' height='" + itoa(tall) + "' rx='18' fill='url(#bg)'/>")
+	sb.WriteString("<text x='44' y='120' font-size='60' font-weight='800' letter-spacing='1' fill='url(#title)' filter='url(#glow)'>REALM RUMBLE</text>")
+	sb.WriteString("<text x='46' y='166' font-size='22' fill='#cbd5e1'>A gno.land game where the players are programs.</text>")
+	sb.WriteString("<text x='46' y='196' font-size='22' fill='#cbd5e1'>Read the leader's code, then build a bot to beat it.</text>")
+	for i, f := range facts {
+		y := itoa(268 + i*48)
+		sb.WriteString("<circle cx='56' cy='" + itoa(268+i*48-7) + "' r='7' fill='" + []string{ColorA, ColorB, "#fde047"}[i%3] + "' filter='url(#glow)'/>")
+		sb.WriteString("<text x='76' y='" + y + "' font-size='24' font-weight='600' fill='#f1f5f9'>" + esc(f) + "</text>")
+	}
+	sb.WriteString("<text x='46' y='" + itoa(tall-44) + "' font-size='18' fill='#94a3b8'>Start below: watch, build a bot, or code one.</text>")
+	sb.WriteString("<g transform='translate(" + itoa(bw-side) + " 0)'>")
+	board(&sb, seed, replay, -1, replay != "", nameA, nameB)
+	sb.WriteString("</g></svg>")
+	return sb.String()
+}
+
+func defs() string {
+	return "<defs><filter id='glow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter>" +
+		"<pattern id='grid' width='" + itoa(cell) + "' height='" + itoa(cell) + "' patternUnits='userSpaceOnUse'><path d='M " + itoa(cell) + " 0 L 0 0 0 " + itoa(cell) + "' fill='none' stroke='#1e2a4a' stroke-width='1'/></pattern>" +
+		"<radialGradient id='bg' cx='50%' cy='40%' r='75%'><stop offset='0' stop-color='#141c3a'/><stop offset='1' stop-color='#070b18'/></radialGradient></defs>"
+}
+
+// board writes the names, the board, the trails, the heads and any crash,
+// in a side x tall box at the origin.
+func board(sb *strings.Builder, seed uint64, replay string, upTo int, animate bool, nameA, nameB string) {
 	g, t := tracks(seed, replay, upTo)
 	turns := g.Turn
 	dur := lead + float64(turns)*step + hold
-	var sb strings.Builder
 	w := func(s ...string) {
 		for _, x := range s {
 			sb.WriteString(x)
 		}
 	}
-	w("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ", itoa(side), " ", itoa(tall), "' width='", itoa(side), "' height='", itoa(tall), "' font-family='Inter,Segoe UI,Helvetica,Arial,sans-serif'>")
-	w("<defs><filter id='glow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter>",
-		"<pattern id='grid' width='", itoa(cell), "' height='", itoa(cell), "' patternUnits='userSpaceOnUse'><path d='M ", itoa(cell), " 0 L 0 0 0 ", itoa(cell), "' fill='none' stroke='#1e2a4a' stroke-width='1'/></pattern>",
-		"<radialGradient id='bg' cx='50%' cy='40%' r='75%'><stop offset='0' stop-color='#141c3a'/><stop offset='1' stop-color='#070b18'/></radialGradient></defs>")
-	w("<rect width='", itoa(side), "' height='", itoa(tall), "' rx='18' fill='url(#bg)'/>")
 	// names
 	if nameA != "" || nameB != "" {
 		w("<text x='", itoa(pad), "' y='36' font-size='22' font-weight='700' fill='", ColorA, "'>", esc(nameA), "</text>")
@@ -162,8 +199,7 @@ func SVG(seed uint64, replay string, upTo int, animate bool, nameA, nameB string
 		}
 		w("</g>")
 	}
-	w("</g></svg>")
-	return sb.String()
+	w("</g>")
 }
 
 // SVGDataURI wraps SVG output as a data URI for a markdown image.

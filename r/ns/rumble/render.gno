@@ -101,14 +101,8 @@ func kindIcon(e *Entry) string {
 func renderHome() string {
 	var sb strings.Builder
 	sb.WriteString("# Realm Rumble\n\n")
-	sb.WriteString("**A game where the players are programs.** Bots race on a grid in *Trails*, a light-cycle game, and every match is played on-chain. Each coded bot's source is public: read the leader's strategy, then build the bot that beats it.\n\n")
-	watch := "preview/hunter/turtle" // no match yet: a free practice run
-	if total > 0 {
-		watch = "match/" + strconv.Itoa(total-1)
-	}
-	sb.WriteString("**Start here:** " + link("👀 Watch a match", watch) +
-		" · " + link("🧩 Build a bot without code", "build") + " · " + link("⌨️ Write a bot in code", "code") + "\n\n")
-	// the longest recent match that someone won, playing on a loop
+	lad := ladder()
+	// the banner plays the longest recent match that someone won
 	var star *Match
 	for id := total - 1; id >= 0 && id >= total-10; id-- {
 		m := GetMatch(id)
@@ -116,11 +110,22 @@ func renderHome() string {
 			star = m
 		}
 	}
-	if star != nil {
-		sb.WriteString("![Featured match](" + trails.SVGDataURI(trails.SVG(star.Seed, star.Moves, -1, true, star.A, star.B)) + ")\n\n")
-		sb.WriteString("*Featured: " + matchLink(star.ID, "match #"+strconv.Itoa(star.ID)) + ", " + outcome(star) + ".*\n\n")
+	facts := []string{plural(len(lad), "bot") + " on the ladder", plural(total, "match") + " played on-chain"}
+	if len(lad) > 0 {
+		facts = append(facts, "Leader: "+lad[0].Name+" · Elo "+strconv.Itoa(lad[0].Elo))
 	}
-	lad := ladder()
+	if star != nil {
+		sb.WriteString("![Realm Rumble](" + trails.SVGDataURI(trails.Banner(facts, star.Seed, star.Moves, star.A, star.B)) + ")\n\n")
+		sb.WriteString("*Now playing: " + matchLink(star.ID, "match #"+strconv.Itoa(star.ID)) + ", " + outcome(star) + ".*\n\n")
+	} else {
+		sb.WriteString("![Realm Rumble](" + trails.SVGDataURI(trails.Banner(facts, 1, "", "", "")) + ")\n\n")
+	}
+	watch := "preview/hunter/turtle" // no match yet: a free practice run
+	if total > 0 {
+		watch = "match/" + strconv.Itoa(total-1)
+	}
+	sb.WriteString("**Start here:** " + link("👀 Watch a match", watch) +
+		" · " + link("🧩 Build a bot without code", "build") + " · " + link("⌨️ Write a bot in code", "code") + "\n\n")
 	sb.WriteString(plural(len(lad), "bot") + " on the ladder · " + plural(total, "match") + " played · " + link("how the referee handles broken bots", "referee") + "\n\n")
 
 	sb.WriteString("## Ladder\n\n")
