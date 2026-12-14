@@ -179,10 +179,10 @@
       const m = arenaBoard.match;
       scrub.value = Math.floor(t);
       $("ar-turn").textContent = Math.floor(t) + " / " + m.turns.length;
-      $("ar-play").textContent = arena.playing ? "❚❚" : "▶";
+      setPlayIcon();
       if (t >= m.turns.length) showResult(); else $("ar-result").innerHTML = "&nbsp;";
     },
-    onEnd: () => { $("ar-play").textContent = "▶"; },
+    onEnd: () => setPlayIcon(),
   });
   function showResult() {
     const a = nameOf(current.a), b = nameOf(current.b);
@@ -249,7 +249,8 @@
     runMatch(current ? current.seed : randSeed());
   }));
   $("ar-run").addEventListener("click", () => runMatch(randSeed()));
-  $("ar-play").addEventListener("click", () => (arena.playing ? arena.pause() : arena.play(), $("ar-play").textContent = arena.playing ? "❚❚" : "▶"));
+  function setPlayIcon() { $("ar-play").innerHTML = window.RRIcon(arena.playing ? "pause" : "play"); }
+  $("ar-play").addEventListener("click", () => { arena.playing ? arena.pause() : arena.play(); setPlayIcon(); });
   $("ar-back").addEventListener("click", () => arena.seek(Math.max(0, Math.ceil(arenaBoard.t) - 1)));
   $("ar-fwd").addEventListener("click", () => arena.seek(Math.min(current.m.turns.length, Math.floor(arenaBoard.t) + 1)));
   scrub.addEventListener("input", () => arena.seek(+scrub.value));
@@ -453,7 +454,7 @@
     const res = await call("CreateBot", [a.name, a.style, a.risk, a.turn], 50000000, 1000000);
     if (res) {
       const url = NET.url + ":bot/" + a.name;
-      toast("🎉 <b>" + esc(a.name) + "</b> is on the ladder at Elo 1200. <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">See its page ↗</a>", "ok", 0);
+      toast("<b>" + esc(a.name) + "</b> is on the ladder at Elo 1200. <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">See its page ↗</a>", "ok", 0);
     }
   });
   $("ar-rated").addEventListener("click", async () => {
@@ -478,7 +479,7 @@
 
   // ---------- live from the chain ----------
   const L = window.RRLive;
-  const MEDAL = ["🥇", "🥈", "🥉"];
+
   const KIND = { code: "coded", tuned: "no-code", house: "no-code", test: "test" };
   function parseSettings(str) {
     const m = /^(\w+), risk (\d+)(?:, turns (left|right))?$/.exec(str || "");
@@ -495,7 +496,7 @@
       $("live-bar").classList.add("on");
       const body = $("live-ladder").querySelector("tbody");
       body.innerHTML = lad.map((e, i) =>
-        `<tr><td>${MEDAL[i] || i + 1}</td><td><a href="${L.NET.url}:bot/${encodeURIComponent(e.name)}" target="_blank" rel="noopener">${esc(e.name)}</a> <span class="kind kind-${esc(e.kind)}">${KIND[e.kind] || esc(e.kind)}</span>${e.settings ? `<span class="tiny set">${esc(e.settings)}</span>` : ""}</td><td>${esc(e.title)}</td><td><b>${e.elo}</b></td><td>${e.points}</td><td>${e.wins}-${e.losses}-${e.draws}</td></tr>`).join("");
+        `<tr><td><span class="pos${i < 3 ? " pos-top" : ""}">${i + 1}</span></td><td><a href="${L.NET.url}:bot/${encodeURIComponent(e.name)}" target="_blank" rel="noopener">${esc(e.name)}</a> <span class="kind kind-${esc(e.kind)}">${KIND[e.kind] || esc(e.kind)}</span>${e.settings ? `<span class="tiny set">${esc(e.settings)}</span>` : ""}</td><td>${esc(e.title)}</td><td><b>${e.elo}</b></td><td>${e.points}</td><td>${e.wins}-${e.losses}-${e.draws}</td></tr>`).join("");
       // live no-code bots join the arena's fighter list
       for (const e of lad) {
         const st = parseSettings(e.settings);
@@ -627,7 +628,7 @@
     renderRecord();
     $("duel-msg").textContent = msg;
     $("duel-sub").textContent = sub + " Your match in the chain's format: " + duel.m.replay.length + " letters.";
-    $("duel-start").textContent = "▶ Play again";
+    $("duel-start").textContent = "Play again";
     $("duel-overlay").hidden = false;
   }
   $("duel-start").addEventListener("click", startDuel);
@@ -654,6 +655,27 @@
 
   // ---------- agents: fill in the package path ----------
   document.querySelectorAll(".pk").forEach((el) => (el.textContent = RR.PKG_PATH));
+
+  // ---------- theme ----------
+  const root = document.documentElement;
+  function setTheme(t, save) {
+    root.setAttribute("data-theme", t);
+    if (save) { try { localStorage.setItem("rr-theme", t); } catch (e) { /* private mode */ } }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = t === "light" ? "#eef1f6" : "#0b1020";
+    window.dispatchEvent(new Event("rr-theme"));
+  }
+  $("theme-btn").addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light", true));
+  if (window.matchMedia) {
+    const mq = matchMedia("(prefers-color-scheme: light)");
+    const follow = () => {
+      let saved = null;
+      try { saved = localStorage.getItem("rr-theme"); } catch (e) { /* ignore */ }
+      if (!saved) setTheme(mq.matches ? "light" : "dark", false);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", follow);
+  }
+  setTheme(root.getAttribute("data-theme") || "dark", false);
 
   // ---------- go ----------
   $("bd-desc").textContent = STYLE_DESC[0];
