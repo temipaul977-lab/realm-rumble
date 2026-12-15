@@ -31,18 +31,26 @@ jobs:
       - name: Site engine plays the same matches as the Gno code
         run: site/test/parity.sh
 
-  deploy:
+  # build and deploy are separate jobs (GitHub's own Pages starter layout):
+  # deploy-pages sometimes can't see an artifact uploaded seconds earlier in
+  # the same job ("Fetching artifact metadata failed")
+  build:
     needs: parity
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
