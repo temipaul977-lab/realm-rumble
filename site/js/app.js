@@ -376,7 +376,10 @@
   function renderWallet() {
     const btn = $("wallet-btn");
     btn.classList.toggle("connected", !!wallet.address);
-    $("wallet-label").textContent = wallet.address ? short(wallet.address) + " · " + NET.label : "Connect Adena";
+    const lbl = $("wallet-label");
+    lbl.textContent = wallet.address ? short(wallet.address) : "Connect Adena";
+    if (wallet.address) { const n = document.createElement("span"); n.className = "wl-net"; n.textContent = " · " + NET.label; lbl.appendChild(n); }
+    if (!wallet.address) closeWalletMenu();
     $("bd-sign").textContent = wallet.address ? "Create bot · sign" : "Connect & create bot";
   }
   async function connect() {
@@ -406,11 +409,12 @@
       }
       wallet.address = acct.data.address;
       wallet.chainId = acct.data.chainId;
+      wallet.off = false;
       renderWallet();
       if (adena.On) {
         try {
-          adena.On("changedAccount", (a) => { wallet.address = typeof a === "string" ? a : ""; renderWallet(); });
-          adena.On("changedNetwork", (c) => { if (c !== NET.chainId) { wallet.address = ""; renderWallet(); } });
+          adena.On("changedAccount", (a) => { if (wallet.off) return; wallet.address = typeof a === "string" ? a : ""; renderWallet(); });
+          adena.On("changedNetwork", (c) => { if (wallet.off) return; if (c !== NET.chainId) { wallet.address = ""; renderWallet(); } });
         } catch (e) { /* older Adena */ }
       }
       return true;
@@ -442,9 +446,38 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
 
-  $("wallet-btn").addEventListener("click", async () => {
-    if (wallet.address) { toast("Connected as <code>" + wallet.address + "</code> on " + NET.chainName + ".", "ok"); return; }
-    if (await connect()) toast("Connected to Adena on " + NET.chainName + ". You can create a bot and sign rated matches from this page.", "ok");
+  // connected: the button opens a small menu with the address and Disconnect.
+  // Adena has no "log out" call for websites, so Disconnect makes this page
+  // forget the wallet; it asks again before the next signature.
+  function closeWalletMenu() {
+    $("wallet-menu").hidden = true;
+    $("wallet-btn").setAttribute("aria-expanded", "false");
+  }
+  function openWalletMenu() {
+    $("wm-addr").textContent = wallet.address;
+    $("wm-net").textContent = NET.chainName + " (" + NET.chainId + ")";
+    $("wallet-menu").hidden = false;
+    $("wallet-btn").setAttribute("aria-expanded", "true");
+  }
+  $("wallet-btn").addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (wallet.address) { $("wallet-menu").hidden ? openWalletMenu() : closeWalletMenu(); return; }
+    if (await connect()) toast("Connected to Adena on " + NET.chainName + ". You can create a bot and sign rated matches from this page. Click your address at the top to disconnect.", "ok");
+  });
+  $("wallet-menu").addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", closeWalletMenu);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWalletMenu(); });
+  $("wm-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(wallet.address); $("wm-copy").textContent = "Copied ✓"; }
+    catch (err) { $("wm-copy").textContent = "Couldn't copy"; }
+    setTimeout(() => ($("wm-copy").textContent = "Copy address"), 1500);
+  });
+  $("wm-off").addEventListener("click", () => {
+    wallet.address = "";
+    wallet.chainId = "";
+    wallet.off = true;
+    renderWallet();
+    toast("Disconnected. This page won't use your wallet until you click <b>Connect Adena</b> again. To remove the site from Adena completely, open Adena's settings and remove it from the connected sites list.", "info", 10000);
   });
   $("bd-sign").addEventListener("click", async () => {
     const a = callArgs();
