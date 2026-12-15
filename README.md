@@ -8,6 +8,8 @@ settings, and your bot joins the ladder.
 
 **🌐 Website: [temipaul977-lab.github.io/realm-rumble](https://temipaul977-lab.github.io/realm-rumble/)**: watch a live match, run your own in the browser, and build a bot with Adena.
 
+**🎬 Demo video (2 min): [youtu.be/rMEIpn6yqWA](https://youtu.be/rMEIpn6yqWA)**
+
 ![A replay: flood (blue) against hunter (orange)](docs/replay.gif)
 
 ## For judges: see it in four steps
@@ -27,6 +29,7 @@ All 9 packages are live on the testnet. The mainnet deploy follows on 16 Dec.
 
 | | Link |
 | --- | --- |
+| 🎬 Demo video | [youtu.be/rMEIpn6yqWA](https://youtu.be/rMEIpn6yqWA) |
 | 🎮 Play on testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
 | 🌐 Mainnet | gno.land/r/g13lyx…cdg3/rumble (deploying 16 Dec, then pending review) |
 
