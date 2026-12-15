@@ -197,6 +197,7 @@ canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; }
 .play-tri { width: 0; height: 0; border-left: 28px solid #fff; border-top: 17px solid transparent; border-bottom: 17px solid transparent; margin-left: 7px; }
 .video-title { font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 800; }
 .video-meta { color: var(--muted); font-size: 0.95rem; }
+.video-alt { margin: 12px 4px 0; font-size: 0.95rem; font-weight: 600; }
 
 /* arena */
 .arena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
