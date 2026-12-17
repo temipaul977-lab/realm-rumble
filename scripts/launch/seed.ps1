@@ -1,8 +1,9 @@
-# seed.ps1 - plays the 12 opening matches and starts the 3 stepped matches
-# on gno.land mainnet, as two multi-message MsgCall transactions:
+# seed.ps1 - plays the 18 opening matches and starts the 3 stepped matches
+# on gno.land mainnet, as three multi-message MsgCall transactions:
 #   seed-a.tx.json: 6 Play calls
 #   seed-b.tx.json: 6 Play calls (liar included), then Start for crasher, looper, cheater
-# Each asks for 1.8B gas, well under the 3B block limit.
+#   seed-c.tx.json: 6 more Play calls between the cheaper bots (no flood), 1B gas
+# seed-a and seed-b ask for 1.8B gas each, well under the 3B block limit.
 # Rick types his password once per transaction, when gnokey asks for it.
 # The account sequence is read live from the chain before each signature.
 param(
@@ -105,7 +106,8 @@ function Send-Tx([string]$name, [string]$what) {
 
 $steps = @(
     @{ name = "seed-a"; what = "6 matches" },
-    @{ name = "seed-b"; what = "6 matches + 3 stepped matches" }
+    @{ name = "seed-b"; what = "6 matches + 3 stepped matches" },
+    @{ name = "seed-c"; what = "6 more matches" }
 )
 foreach ($s in $steps) {
     if ($Only.Count -gt 0 -and $Only -notcontains $s.name) { Write-Host "Skipping $($s.name)"; continue }

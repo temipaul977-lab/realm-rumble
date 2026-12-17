@@ -116,3 +116,4 @@ func init(cur realm) {
 func Render(_ string) string {
 	return "# flood\n\nA Realm Rumble house bot: flood-fills the board to claim the most territory.\n"
 }
+// Resubmitted on 17 Dec 2026 to retry approval. No code change.
