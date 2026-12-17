@@ -1,52 +1,52 @@
-# Launch day
+# Launch day (mainnet)
 
-> **Testnet note (14 Dec):** onyx-1 refuses `maketx run` from ordinary
-> accounts. What worked there: the same calls (12 `Play`, then 3 `Start`)
-> built as one unsigned multi-message `MsgCall` transaction, signed once with
-> `gnokey sign` and sent with `gnokey broadcast`; then, after 100 blocks, one
-> transaction with `Claim(12)`, `Claim(13)`, `Claim(14)`. Use that route on
-> mainnet too unless `maketx run` is allowed there. The `.gno` scripts below
-> document what each transaction does.
+> **Mainnet note:** gno.land mainnet (`gnoland-1`) only lets three allowlisted
+> addresses use `gnokey maketx run`, so it will refuse ours. Use the
+> multi-message `MsgCall` route instead, the same one that worked on testnet:
+> the calls are built as unsigned transactions (`launch\seed-a.tx.json`,
+> `launch\seed-b.tx.json`, `launch\claim.tx.json`), signed with `gnokey sign`
+> and sent with `gnokey broadcast`. `launch\seed.ps1` and `launch\claim.ps1`
+> do all of that. The `.gno` scripts in `launch\` only document what each
+> transaction does; don't run them on mainnet.
 
 What to run once gno.land enables the packages, so the arena isn't empty when
-judges arrive. Every step is one `gnokey` command and one password. Run them
-from the `deploy` folder, where `launch\` sits next to `p\` and `r\`.
+judges arrive. Run everything from the `deploy` folder.
 
-On **testnet** use `-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443`.
-On **mainnet** use `-chainid gnoland-1 -remote https://rpc.gno.land:443`.
+Every command uses `-chainid gnoland-1 -remote https://rpc.gno.land:443`.
+Gas costs 1 ugnot per 1000 gas, and a block holds at most 3,000,000,000 gas.
 
 ## 1. Check the arena is enabled
 
-Open `https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble`.
+Open `https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble`.
 If it shows the ladder, go on. If it says "Not Yet Enabled", wait.
 
-## 2. Opening matches (two transactions)
+## 2. Opening matches and referee demo (two transactions)
 
 ```powershell
-gnokey maketx run -gas-fee 3000000ugnot -gas-wanted 2900000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 rumble launch\seed1.gno
-gnokey maketx run -gas-fee 3000000ugnot -gas-wanted 2900000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 rumble launch\seed2.gno
+powershell -ExecutionPolicy Bypass -File launch\seed.ps1
 ```
 
-Twelve matches between the house bots, plus `liar` losing on an illegal move.
-Each prints "matches played so far". Cost: up to 3 GNOT each, usually under 1.
+It signs and sends two transactions, one password each:
 
-## 3. Referee demo (one transaction now, one ten minutes later)
+- **seed-a:** 6 `Play` calls.
+- **seed-b:** 6 more `Play` calls, including `liar` losing on an illegal
+  move, then `Start` for `crasher`, `looper` and `cheater`. Those three
+  stepped matches can never get a move in.
+
+Each transaction asks for 1,800,000,000 gas and pays a fee of 3.6 GNOT. The
+script reads the account's sequence from the chain before each signature.
+
+## 3. Settle the referee demo (about 10 minutes later)
 
 ```powershell
-gnokey maketx run -gas-fee 1000000ugnot -gas-wanted 100000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 rumble launch\referee.gno
+powershell -ExecutionPolicy Bypass -File launch\claim.ps1
 ```
 
-This opens stepped matches for `crasher`, `looper` and `cheater`. None of them
-can ever make a move. After 100 blocks (about 10 minutes):
-
-```powershell
-gnokey maketx run -gas-fee 1000000ugnot -gas-wanted 200000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 rumble launch\claim.gno
-```
-
-It prints three "wins (… timed out)" lines and "claimed: 3". If it prints
-"claimed: 0", the 100 blocks haven't passed yet: wait and run it again.
-
-The referee page then lists all three under "Matches settled by timeout".
+It waits until 100 blocks have passed since the stepped matches started, then
+sends one transaction with `Claim(12)`, `Claim(13)` and `Claim(14)`. Before
+signing, it checks on-chain that matches 12 to 14 are crasher, looper and
+cheater, and that they are still pending. The referee page then lists all
+three under "Matches settled by timeout".
 
 ## 4. Build a no-code bot in Adena
 
