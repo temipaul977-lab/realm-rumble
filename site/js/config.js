@@ -1,5 +1,5 @@
 // Everything that changes between networks lives here.
-// On mainnet launch day (16 Dec), set LIVE to "mainnet". Every "Play" link,
+// On mainnet launch day, set LIVE to "mainnet". Every "Play" link,
 // the network badges, the judges' path and wallet signing switch over.
 window.RR = {
   LIVE: "testnet", // "testnet" or "mainnet"
@@ -20,7 +20,7 @@ window.RR = {
     },
   },
   PKG_PATH: "gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble",
-  MAINNET_DATE: "16 Dec",
+  MAINNET_DATE: "soon",
   REPO: "https://github.com/temipaul977-lab/realm-rumble",
   ADENA: "https://adena.app",
   FAUCET: "https://faucet.gno.land",
