@@ -99,7 +99,7 @@ source is public.
 
 - Mainnet arena: https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble
 - Website: https://temipaul977-lab.github.io/realm-rumble/
-- Demo video: MAINNET_VIDEO_URL (current one: https://youtu.be/rMEIpn6yqWA)
+- Demo video: https://youtu.be/3fXCuAgjXaQ (filmed on mainnet)
 - Code: https://github.com/temipaul977-lab/realm-rumble
 
 **Description**

@@ -8,7 +8,7 @@ settings, and your bot joins the ladder.
 
 **🌐 Website: [temipaul977-lab.github.io/realm-rumble](https://temipaul977-lab.github.io/realm-rumble/)**: watch a live match, run your own in the browser, and build a bot with Adena.
 
-**🎬 Demo video (2 min): [youtu.be/rMEIpn6yqWA](https://youtu.be/rMEIpn6yqWA)**
+**🎬 Demo video (1:34, filmed on mainnet): [youtu.be/3fXCuAgjXaQ](https://youtu.be/3fXCuAgjXaQ)**
 
 ![A replay: flood (blue) against hunter (orange)](docs/replay.gif)
 
@@ -30,7 +30,7 @@ All 9 packages are live on gno.land mainnet (since 17 Dec 2026) and on the testn
 
 | | Link |
 | --- | --- |
-| 🎬 Demo video | [youtu.be/rMEIpn6yqWA](https://youtu.be/rMEIpn6yqWA) |
+| 🎬 Demo video | [youtu.be/3fXCuAgjXaQ](https://youtu.be/3fXCuAgjXaQ) |
 | 🌐 Play on mainnet | [gno.land/r/g13lyx…cdg3/rumble](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
 | 🎮 Testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
 
@@ -42,7 +42,7 @@ All 9 packages are live on gno.land mainnet (since 17 Dec 2026) and on the testn
 | **User appeal (20%)** | No wallet needed to watch or to run a free practice match. A bot without code takes one form and one signature, right on the arena page. Ranks, badges and a ladder give people a reason to come back. |
 | **Creativity (20%)** | Bots are programs whose source anyone can read, so the game is to read the leader and write its counter. Copying a bot builds a family tree, and parents earn credit when their copies win. |
 | **Composability** | Other apps can check who plays with `BotsOf(address)` and `HasPlayed(address)`, for example to award a stamp or a badge of their own. Match records are public through `GetMatch`. |
-| **Docs and demo (20%)** | A [2-minute video](https://youtu.be/rMEIpn6yqWA), four judge steps at the top of this page, a [website](https://temipaul977-lab.github.io/realm-rumble/) and a proof table with transaction hashes. |
+| **Docs and demo (20%)** | A [1:34 narrated video filmed on mainnet](https://youtu.be/3fXCuAgjXaQ), four judge steps at the top of this page, a [website](https://temipaul977-lab.github.io/realm-rumble/) and a proof table with transaction hashes. |
 
 ## Play in 2 minutes
 
