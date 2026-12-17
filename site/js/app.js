@@ -488,7 +488,11 @@
     const res = await call("CreateBot", [a.name, a.style, a.risk, a.turn], 50000000, 1000000);
     if (res) {
       const url = NET.url + ":bot/" + a.name;
-      toast("🎉 <b>" + esc(a.name) + "</b> is on the ladder at Elo 1200. <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">See its page ↗</a><br>Next: pick a rival in step 1 and press <b>Sign a rated match</b>.", "ok", 0);
+      toast("🎉 <b>" + esc(a.name) + "</b> is on the ladder at Elo 1200. <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">See its page ↗</a><br>Next: press <b>Sign a rated match</b> just below to play it.", "ok", 0);
+      try { localStorage.setItem("rr-mybot", a.name); } catch (e) { /* private mode */ }
+      if (selA.value !== "you" && selB.value !== "you") selA.value = "you";
+      updateBlurb();
+      $("rated-block").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     }
   });
   $("ar-rated").addEventListener("click", async () => {
@@ -747,6 +751,8 @@
   }
 
   // ---------- go ----------
+  // Bring back the bot this browser put on the ladder, so it can play after a reload.
+  try { const mine = localStorage.getItem("rr-mybot"); if (mine && !nameInput.value) nameInput.value = mine; } catch (e) { /* private mode */ }
   $("bd-desc").textContent = STYLE_DESC[0];
   updateBlurb();
   updateDeployLink();
