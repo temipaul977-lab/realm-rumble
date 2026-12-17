@@ -169,7 +169,7 @@ a broken bot loses on time instead of blocking the match.
 | --- | --- |
 | Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages live: [deploy record with tx hashes](docs/testnet-deploy.md) |
 | Live on mainnet (gnoland-1, 17 Dec) | All 9 packages live under the same deployer: [the arena](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) · [deployer's realms](https://gno.land/u/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3) |
-| Matches on mainnet | 21 matches so far, every one with a replay: [match #0](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/0) to [match #20](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/20) |
+| Matches on mainnet | 20+ rated matches, every one with a replay, including players from outside the team. The [live ladder](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) always shows the current count. The first: [match #0](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/0) |
 | Referee attacks on mainnet | crasher, looper and cheater lose stepped matches on timeout: mainnet matches [#12](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/12), [#13](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/13), [#14](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/14) ([referee page](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:referee)) |
 | Referee attacks in action | crasher, looper and cheater lose stepped matches on timeout (testnet matches #12 to #14): [record](docs/testnet-deploy.md#enabled-and-seeded-14-dec) |
 | Tests | `p/…/trails`: 17 tests · `r/…/rumble`: 16 tests, all passing |
@@ -212,5 +212,9 @@ gno test ./p/ns/... ./r/ns/...
 | Ladder | Build a bot | Bot page |
 | --- | --- | --- |
 | ![Ladder](docs/home.png) | ![Build a bot](docs/build.png) | ![Bot page](docs/bot.png) |
+
+## License
+
+[MIT](LICENSE)
 
 Built for the Gnome Tavern hackathon on gno.land.
