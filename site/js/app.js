@@ -240,7 +240,8 @@
     const fa = FIGHTERS[selA.value], fb = FIGHTERS[selB.value];
     const bl = (f) => (typeof f.blurb === "function" ? f.blurb() : f.blurb);
     $("ar-blurb").innerHTML = '<span class="ca">' + fa.label + "</span>: " + bl(fa) + "<br>" + '<span class="cb">' + fb.label + "</span>: " + bl(fb);
-    const ladderBot = (k) => k !== "you" && k !== "liar";
+    // "you" is your own bot once it has a valid name (put it on the ladder first).
+    const ladderBot = (k) => k !== "liar" && (k !== "you" || !nameProblem(($("bd-name").value || "").trim()));
     $("rated-block").hidden = !(ladderBot(selA.value) && ladderBot(selB.value) && selA.value !== selB.value);
   }
   [selA, selB].forEach((s) => s.addEventListener("change", () => {
@@ -359,6 +360,7 @@
     updateDeployLink();
     if (selA.value === "you") $("ar-name-a").textContent = nameOf("you");
     if (selB.value === "you") $("ar-name-b").textContent = nameOf("you");
+    updateBlurb();
   });
 
   // ---------- Adena wallet ----------
@@ -486,11 +488,11 @@
     const res = await call("CreateBot", [a.name, a.style, a.risk, a.turn], 50000000, 1000000);
     if (res) {
       const url = NET.url + ":bot/" + a.name;
-      toast("🎉 <b>" + esc(a.name) + "</b> is on the ladder at Elo 1200. <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">See its page ↗</a>", "ok", 0);
+      toast("🎉 <b>" + esc(a.name) + "</b> is on the ladder at Elo 1200. <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">See its page ↗</a><br>Next: pick a rival in step 1 and press <b>Sign a rated match</b>.", "ok", 0);
     }
   });
   $("ar-rated").addEventListener("click", async () => {
-    const a = selA.value, b = selB.value;
+    const a = nameOf(selA.value), b = nameOf(selB.value);
     const res = await call("Play", [a, b], 800000000, 2000000);
     if (res) toast("Rated match signed: <b>" + a + "</b> vs <b>" + b + "</b>. <a href=\"" + NET.url + "\" target=\"_blank\" rel=\"noopener\">See the result on the ladder ↗</a>", "ok", 0);
   });
