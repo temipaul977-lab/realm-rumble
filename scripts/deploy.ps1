@@ -7,8 +7,8 @@
 param(
   [string]$Key = "rumble",
   [string]$Address = "g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3",
-  [string]$Remote = "https://rpc.onyx.testnets.gno.land:443",
-  [string]$Chain = "onyx-1",
+  [string]$Remote = "https://rpc.gno.land:443",
+  [string]$Chain = "gnoland-1",
   [switch]$WithTestBots = $true,
   [string[]]$Skip = @()  # e.g. -Skip trails,rumble for packages already sent
 )
@@ -39,7 +39,7 @@ function Wait-Rpc {
       $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 $statusUrl
       if ($r.StatusCode -eq 200 -and $r.Content -match '"catching_up":\s*false') { if ($shown) { Write-Host " up!"; [console]::beep(880, 400) }; return }
     } catch {}
-    if (-not $shown) { Write-Host -NoNewline "Waiting for the testnet server (checking every 15 seconds)"; $shown = $true }
+    if (-not $shown) { Write-Host -NoNewline "Waiting for the gno.land server (checking every 15 seconds)"; $shown = $true }
     Write-Host -NoNewline "."
     Start-Sleep -Seconds 15
   }
@@ -91,4 +91,4 @@ foreach ($p in $pkgs) {
 }
 Write-Host ""
 Write-Host "Balance after: $(Get-Ugnot) ugnot"
-Write-Host "Done. Open https://onyx.testnets.gno.land/r/$Address/rumble"
+Write-Host "Done. Open https://gno.land/r/$Address/rumble (it shows Not Yet Enabled until gno.land reviews it)"
