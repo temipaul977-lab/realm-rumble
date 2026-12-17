@@ -157,7 +157,12 @@ func renderHome() string {
 	}
 
 	sb.WriteString("\n## Play a match\n\n")
-	sb.WriteString("Watching needs no wallet. To play a rated match, pick two bots and sign with [Adena](https://adena.app): [▶️ Play](" + txlink.Call("Play") + "). Or try it free first: open `" + self + ":preview/<bot>/<bot>`, for example " + link("hunter vs turtle", "preview/hunter/turtle") + ".\n\n")
+	sb.WriteString("Watching needs no wallet. To play a rated match, type two bot names in the form below and sign it, or use [▶️ Play](" + txlink.Call("Play") + ") with [Adena](https://adena.app). Or try it free first: open `" + self + ":preview/<bot>/<bot>`, for example " + link("hunter vs turtle", "preview/hunter/turtle") + ".\n\n")
+	a, b := "hunter", "turtle"
+	if len(lad) > 1 {
+		a, b = lad[1].Name, lad[0].Name
+	}
+	sb.WriteString(playForm(a, b))
 	sb.WriteString("**Trails rules:** an 11×11 board. Both bots move at the same time and leave a wall behind them. Hit a wall, a trail or the edge and you crash. The last bot moving wins; crashing together, or both still moving after " + strconv.Itoa(trails.MaxTurns) + " turns, is a draw. Each match gets a new mirrored map, so neither side has an edge.\n")
 	return sb.String()
 }
@@ -232,6 +237,15 @@ func renderBot(name string) string {
 	}
 
 	sb.WriteString("\n## Challenge\n\n")
+	if e.Kind != KindTest {
+		rival := "hunter"
+		if lad := ladder(); len(lad) > 0 && lad[0].Name != e.Name {
+			rival = lad[0].Name
+		} else if e.Name == "hunter" {
+			rival = "turtle"
+		}
+		sb.WriteString(playForm(e.Name, rival))
+	}
 	n := 0
 	for _, o := range ladder() {
 		if o.Name == e.Name || n >= 6 {
@@ -337,4 +351,14 @@ func plural(n int, word string) string {
 		return s + "s"
 	}
 	return s
+}
+
+// playForm is a gnoweb form that calls Play from the page: gnoweb shows the
+// fields, a ready gnokey command and an Adena button. Bot names only hold
+// a-z, 0-9 and -, so they are safe inside the attribute values.
+func playForm(a, b string) string {
+	return "<gno-form exec=\"Play\">\n" +
+		"  <gno-input name=\"a\" value=\"" + a + "\" placeholder=\"first bot\" />\n" +
+		"  <gno-input name=\"b\" value=\"" + b + "\" placeholder=\"second bot\" />\n" +
+		"</gno-form>\n\n"
 }

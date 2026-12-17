@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
+	"gno.land/p/ns/trails"
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
-	"gno.land/p/ns/trails"
 )
 
 var (
@@ -285,4 +285,46 @@ func TestTitles(t *testing.T) {
 	uassert.Equal(t, "Racer", Title(1300))
 	uassert.Equal(t, "Ace", Title(1400))
 	uassert.Equal(t, "Legend", Title(1500))
+}
+
+// Other apps read who plays through BotsOf and HasPlayed.
+func TestOwnerGetters(cur realm, t *testing.T) {
+	carol := testutils.TestAddress("carol")
+	uassert.Equal(t, 0, len(BotsOf(carol)))
+	uassert.False(t, HasPlayed(carol))
+
+	testing.SetOriginCaller(carol)
+	testing.SetRealm(testing.NewUserRealm(carol))
+	CreateBot(cross(cur), "carol-b", "cautious", 3, "none")
+	CreateBot(cross(cur), "carol-a", "balanced", 5, "left")
+	names := BotsOf(carol)
+	uassert.Equal(t, 2, len(names))
+	uassert.Equal(t, "carol-a", names[0])
+	uassert.Equal(t, "carol-b", names[1])
+	// a bot that hasn't played yet doesn't count as playing
+	uassert.False(t, HasPlayed(carol))
+
+	Play(cross(cur), "carol-a", "turtle")
+	uassert.True(t, HasPlayed(carol))
+	// house bots belong to the arena, not to whoever plays them
+	uassert.Equal(t, 0, len(BotsOf(testutils.TestAddress("dave"))))
+}
+
+// The pages offer gnoweb forms, so a match or a bot can be made from the page.
+func TestPageForms(t *testing.T) {
+	home := Render("")
+	uassert.True(t, strings.Contains(home, "\n<gno-form exec=\"Play\">\n"), "home page lacks the Play form")
+	uassert.True(t, strings.Contains(home, "<gno-input name=\"a\" value=\""))
+	build := Render("build")
+	uassert.True(t, strings.Contains(build, "\n<gno-form exec=\"CreateBot\">\n"), "build page lacks the CreateBot form")
+	for _, st := range trails.Styles {
+		uassert.True(t, strings.Contains(build, "<gno-select name=\"style\" value=\""+st+"\""), "build form lacks style "+st)
+	}
+	uassert.True(t, strings.Contains(build, "<gno-input name=\"risk\" type=\"number\""))
+	uassert.True(t, strings.Contains(build, "<gno-select name=\"turn\" value=\"right\" />"))
+	uassert.True(t, strings.Contains(Render("bot/hunter"), "<gno-input name=\"a\" value=\"hunter\""))
+	// every form is closed
+	for _, page := range []string{home, build, Render("bot/turtle")} {
+		uassert.Equal(t, strings.Count(page, "<gno-form "), strings.Count(page, "</gno-form>"))
+	}
 }
