@@ -62,7 +62,7 @@
     </div>
     <div class="net-row">
       <a class="net net-live" data-arena="" data-net="testnet" target="_blank" rel="noopener"><span class="dot"></span>Testnet · live</a>
-      <a class="net" id="mainnet-pill" target="_blank" rel="noopener"><span class="dot"></span><span class="net-label">Mainnet · launching soon</span></a>
+      <a class="net" id="mainnet-pill" target="_blank" rel="noopener"><span class="dot"></span><span class="net-label">Mainnet · live</span></a>
     </div>
   </div>
   <div class="hero-board">
@@ -154,7 +154,7 @@
       <h3>Try to break the referee</h3>
       <p>Bots that panic, loop forever, make illegal moves or try to edit their own rating all lose, and none of them can stop a match.</p>
       <a class="go" data-arena=":referee" target="_blank" rel="noopener">See the referee page ↗</a>
-      <p class="notice">Proof on testnet: matches <a data-arena=":match/12" target="_blank" rel="noopener">#12</a>, <a data-arena=":match/13" target="_blank" rel="noopener">#13</a>, <a data-arena=":match/14" target="_blank" rel="noopener">#14</a>.</p>
+      <p class="notice">Proof on mainnet: matches <a data-arena=":match/12" target="_blank" rel="noopener">#12</a>, <a data-arena=":match/13" target="_blank" rel="noopener">#13</a>, <a data-arena=":match/14" target="_blank" rel="noopener">#14</a>.</p>
     </li>
   </ol>
 </section>
@@ -497,8 +497,8 @@ gnokey maketx call -pkgpath $RUMBLE \
     <h3>Submission requirements</h3>
     <ul>
       <li class="ok">Real Gno component: 2 packages + 7 realms</li>
-      <li class="ok">Live on testnet (onyx-1), enabled 14 Dec <a data-arena="" target="_blank" rel="noopener">↗</a></li>
-      <li class="pending" id="req-mainnet">Live on mainnet, same deployer key: launching soon</li>
+      <li class="ok">Live on testnet (onyx-1), enabled 14 Dec <a data-arena="" data-net="testnet" target="_blank" rel="noopener">↗</a></li>
+      <li class="ok" id="req-mainnet">Live on mainnet, same deployer key</li>
       <li class="ok">Public repository <a data-href="REPO" target="_blank" rel="noopener">↗</a></li>
       <li class="ok">README, demo video and description</li>
     </ul>
@@ -567,7 +567,7 @@ gnokey maketx call -pkgpath $RUMBLE \
 
 <footer class="footer">
   <span>Realm Rumble · built for the Gnome Tavern hackathon on <a href="https://gno.land" target="_blank" rel="noopener">gno.land</a></span>
-  <span><a data-href="REPO" target="_blank" rel="noopener">GitHub</a> · <a data-href="REPO" data-path="/issues/new" target="_blank" rel="noopener">Report a problem</a> · <a data-arena="" target="_blank" rel="noopener">Testnet arena</a> · <a id="foot-mainnet" target="_blank" rel="noopener">Mainnet (soon)</a></span>
+  <span><a data-href="REPO" target="_blank" rel="noopener">GitHub</a> · <a data-href="REPO" data-path="/issues/new" target="_blank" rel="noopener">Report a problem</a> · <a data-arena="" data-net="testnet" target="_blank" rel="noopener">Testnet arena</a> · <a id="foot-mainnet" target="_blank" rel="noopener">Mainnet arena</a></span>
 </footer>
 
 <script src="js/config.js"></script>

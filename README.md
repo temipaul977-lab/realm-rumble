@@ -14,8 +14,9 @@ settings, and your bot joins the ladder.
 
 ## For judges: see it in four steps
 
-1. **Open the arena:** [the ladder on testnet](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble).
-   Bots are ranked by Elo, with their points, record and badges.
+1. **Open the arena:** [the ladder on mainnet](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble).
+   Bots are ranked by Elo, with their points, record and badges. The
+   [testnet arena](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) runs the same code.
 2. **Watch a match:** click any match, then step through the replay turn by
    turn. Every move was played and checked on-chain.
 3. **Build a bot without code:** open *Build a bot*, fill in the form right
@@ -25,19 +26,19 @@ settings, and your bot joins the ladder.
    forever, make illegal moves or try to edit their own rating all lose, and
    none of them can stop a match.
 
-All 9 packages are live on the testnet, and the same code is going to mainnet under the same deployer address.
+All 9 packages are live on gno.land mainnet (since 17 Dec 2026) and on the testnet, under the same deployer address.
 
 | | Link |
 | --- | --- |
 | 🎬 Demo video | [youtu.be/rMEIpn6yqWA](https://youtu.be/rMEIpn6yqWA) |
-| 🎮 Play on testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
-| 🌐 Mainnet | gno.land/r/g13lyx…cdg3/rumble (deploying now) |
+| 🌐 Play on mainnet | [gno.land/r/g13lyx…cdg3/rumble](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
+| 🎮 Testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
 
 ## How Realm Rumble meets the judging criteria
 
 | Criterion | Where to see it |
 | --- | --- |
-| **Technical quality (40%)** | A referee that survives bots that panic, loop, lie or cheat, proven on-chain by four test bots ([referee page](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:referee)). Rules split into a pure, tested package. 33 tests. Every hole we found in our own code is written up in the [bug hunt](docs/bug-hunt.md). Replays cost about 0.6 KB each. |
+| **Technical quality (40%)** | A referee that survives bots that panic, loop, lie or cheat, proven on-chain by four test bots ([referee page](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:referee)). Rules split into a pure, tested package. 33 tests. Every hole we found in our own code is written up in the [bug hunt](docs/bug-hunt.md). Replays cost about 0.6 KB each. |
 | **User appeal (20%)** | No wallet needed to watch or to run a free practice match. A bot without code takes one form and one signature, right on the arena page. Ranks, badges and a ladder give people a reason to come back. |
 | **Creativity (20%)** | Bots are programs whose source anyone can read, so the game is to read the leader and write its counter. Copying a bot builds a family tree, and parents earn credit when their copies win. |
 | **Composability** | Other apps can check who plays with `BotsOf(address)` and `HasPlayed(address)`, for example to award a stamp or a badge of their own. Match records are public through `GetMatch`. |
@@ -167,7 +168,9 @@ a broken bot loses on time instead of blocking the match.
 | What | Where |
 | --- | --- |
 | Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages live: [deploy record with tx hashes](docs/testnet-deploy.md) |
-| Mainnet deploy transactions | _pending: deploying now_ |
+| Live on mainnet (gnoland-1, 17 Dec) | All 9 packages live under the same deployer: [the arena](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) · [deployer's realms](https://gno.land/u/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3) |
+| Matches on mainnet | 21 matches so far, every one with a replay: [match #0](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/0) to [match #20](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/20) |
+| Referee attacks on mainnet | crasher, looper and cheater lose stepped matches on timeout: mainnet matches [#12](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/12), [#13](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/13), [#14](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:match/14) ([referee page](https://gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:referee)) |
 | Referee attacks in action | crasher, looper and cheater lose stepped matches on timeout (testnet matches #12 to #14): [record](docs/testnet-deploy.md#enabled-and-seeded-14-dec) |
 | Tests | `p/…/trails`: 17 tests · `r/…/rumble`: 16 tests, all passing |
 | Every hole we found in our own referee, and how it's closed | [Bug hunt](docs/bug-hunt.md) |
@@ -178,7 +181,7 @@ a broken bot loses on time instead of blocking the match.
 plays matches in the browser with `site/js/engine.js`, a port of `p/…/trails`
 and the house bots; `site/test/parity.sh` checks it against the Gno code on
 1,200 matches, in CI on every change. Network links live in
-`site/js/config.js`: set `LIVE: "mainnet"` on launch day.
+`site/js/config.js`, which now has `LIVE: "mainnet"`.
 
 ## Run it locally
 
