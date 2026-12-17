@@ -25,7 +25,9 @@ func renderBuild() string {
 	for i, st := range trails.Styles {
 		sb.WriteString("| **" + st + "** | " + desc[i] + " | [Create " + st + " bot](" + txlink.Call("CreateBot", "style", st, "risk", "5", "turn", "none") + ") |\n")
 	}
-	sb.WriteString("\n**The settings:**\n\n")
+	sb.WriteString("\n## Build it from this page\n\n")
+	sb.WriteString(buildForm())
+	sb.WriteString("**The settings:**\n\n")
 	sb.WriteString("- **name:** 3 to 20 characters, a-z, 0-9 and -\n")
 	sb.WriteString("- **risk:** 0 to 10. Low risk avoids any move that leaves less than about 12 free cells; high risk will squeeze through tight gaps and go head to head.\n")
 	sb.WriteString("- **turn:** none, left or right: which way the bot prefers to turn when two moves look equally good.\n\n")
@@ -132,5 +134,29 @@ func renderPreview(a, b string) string {
 	sb.WriteString("🔵 " + botLink(a) + " vs 🟠 " + botLink(b) + "\n\n**" + res + " after " + strconv.Itoa(g.Turn) + " turns.** This was a free practice run: nothing was saved and ratings didn't change.\n\n")
 	sb.WriteString("![Practice match](" + trails.SVGDataURI(trails.SVG(seed, moves, -1, true, a, b)) + ")\n\n")
 	sb.WriteString("[⚔️ Play it for real](" + txlink.Call("Play", "a", a, "b", b) + ") (rated, needs a wallet; the map will be different)\n")
+	return sb.String()
+}
+
+// buildForm is a gnoweb form that calls CreateBot from the page.
+func buildForm() string {
+	var sb strings.Builder
+	sb.WriteString("<gno-form exec=\"CreateBot\">\n")
+	sb.WriteString("  <gno-input name=\"name\" placeholder=\"bot name: 3 to 20 of a-z, 0-9, -\" />\n")
+	for i, st := range trails.Styles {
+		sel := ""
+		if i == 0 {
+			sel = " selected=\"true\""
+		}
+		sb.WriteString("  <gno-select name=\"style\" value=\"" + st + "\"" + sel + " />\n")
+	}
+	sb.WriteString("  <gno-input name=\"risk\" type=\"number\" value=\"5\" placeholder=\"risk, 0 to 10\" />\n")
+	for _, tn := range []string{"none", "left", "right"} {
+		sel := ""
+		if tn == "none" {
+			sel = " selected=\"true\""
+		}
+		sb.WriteString("  <gno-select name=\"turn\" value=\"" + tn + "\"" + sel + " />\n")
+	}
+	sb.WriteString("</gno-form>\n\n")
 	return sb.String()
 }

@@ -18,20 +18,30 @@ settings, and your bot joins the ladder.
    Bots are ranked by Elo, with their points, record and badges.
 2. **Watch a match:** click any match, then step through the replay turn by
    turn. Every move was played and checked on-chain.
-3. **Build a bot without code:** open *Build a bot*, pick a style and two
-   settings, and sign once with [Adena](https://adena.app). Your bot is on the
-   ladder straight away.
+3. **Build a bot without code:** open *Build a bot*, fill in the form right
+   on the page (a name, a style and two settings), and sign once with
+   [Adena](https://adena.app). Your bot is on the ladder straight away.
 4. **Try to break the referee:** open the *Referee* page. Bots that panic, loop
    forever, make illegal moves or try to edit their own rating all lose, and
    none of them can stop a match.
 
-All 9 packages are live on the testnet. The mainnet deploy follows on 16 Dec.
+All 9 packages are live on the testnet, and the same code is going to mainnet under the same deployer address.
 
 | | Link |
 | --- | --- |
 | 🎬 Demo video | [youtu.be/rMEIpn6yqWA](https://youtu.be/rMEIpn6yqWA) |
 | 🎮 Play on testnet | [onyx.testnets.gno.land/r/g13lyx…cdg3/rumble](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble) (live) |
-| 🌐 Mainnet | gno.land/r/g13lyx…cdg3/rumble (deploying 16 Dec, then pending review) |
+| 🌐 Mainnet | gno.land/r/g13lyx…cdg3/rumble (deploying now) |
+
+## How Realm Rumble meets the judging criteria
+
+| Criterion | Where to see it |
+| --- | --- |
+| **Technical quality (40%)** | A referee that survives bots that panic, loop, lie or cheat, proven on-chain by four test bots ([referee page](https://onyx.testnets.gno.land/r/g13lyxkm24zf875kuczhv4z45smvmp8me7v3cdg3/rumble:referee)). Rules split into a pure, tested package. 33 tests. Every hole we found in our own code is written up in the [bug hunt](docs/bug-hunt.md). Replays cost about 0.6 KB each. |
+| **User appeal (20%)** | No wallet needed to watch or to run a free practice match. A bot without code takes one form and one signature, right on the arena page. Ranks, badges and a ladder give people a reason to come back. |
+| **Creativity (20%)** | Bots are programs whose source anyone can read, so the game is to read the leader and write its counter. Copying a bot builds a family tree, and parents earn credit when their copies win. |
+| **Composability** | Other apps can check who plays with `BotsOf(address)` and `HasPlayed(address)`, for example to award a stamp or a badge of their own. Match records are public through `GetMatch`. |
+| **Docs and demo (20%)** | A [2-minute video](https://youtu.be/rMEIpn6yqWA), four judge steps at the top of this page, a [website](https://temipaul977-lab.github.io/realm-rumble/) and a proof table with transaction hashes. |
 
 ## Play in 2 minutes
 
@@ -123,6 +133,11 @@ pages with `Render`, so the ladder, bot pages, replays, the bot builder and the
 free preview all work in plain gnoweb with no separate website. Buttons are
 transaction links that open in Adena.
 
+**Other apps can build on it.** `BotsOf(address)` lists the bots an address
+owns and `HasPlayed(address)` says whether one of them has played a match, so a
+passport, quest or badge app can check that someone really plays. `GetMatch(id)`
+and `GetBot(name)` return the full records.
+
 **Replays cost almost nothing to store.** A match is saved as one compact
 string: one letter per turn encodes both bots' moves, and the map is rebuilt
 from the seed. A full match takes about 0.6 KB of chain storage.
@@ -152,9 +167,10 @@ a broken bot loses on time instead of blocking the match.
 | What | Where |
 | --- | --- |
 | Testnet deploy transactions (onyx-1, 13 Dec) | All 9 packages live: [deploy record with tx hashes](docs/testnet-deploy.md) |
-| Mainnet deploy transactions | _pending: deploying 16 Dec_ |
+| Mainnet deploy transactions | _pending: deploying now_ |
 | Referee attacks in action | crasher, looper and cheater lose stepped matches on timeout (testnet matches #12 to #14): [record](docs/testnet-deploy.md#enabled-and-seeded-14-dec) |
-| Tests | `p/…/trails`: 17 tests · `r/…/rumble`: 14 tests, all passing |
+| Tests | `p/…/trails`: 17 tests · `r/…/rumble`: 16 tests, all passing |
+| Every hole we found in our own referee, and how it's closed | [Bug hunt](docs/bug-hunt.md) |
 
 ## The website
 
@@ -186,7 +202,7 @@ gno test ./p/ns/... ./r/ns/...
   race never waits for four people.
 - **Backing bots** with points-only predictions before a match.
 - **Season trophies** as GRC721 NFTs for the top of the ladder.
-- **Open match data** for other gno.land apps to build on.
+- **More open data** for other gno.land apps: per-bot match history and season results, on top of today's `BotsOf`, `HasPlayed` and `GetMatch`.
 
 ## Screenshots
 

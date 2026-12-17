@@ -17,8 +17,8 @@ import (
 	"chain/runtime/unsafe"
 	"strings"
 
-	"gno.land/p/nt/avl/v0"
 	"gno.land/p/ns/trails"
+	"gno.land/p/nt/avl/v0"
 )
 
 // Kinds of bot.
@@ -230,6 +230,37 @@ func GetBot(name string) *Entry {
 		return nil
 	}
 	return v.(*Entry)
+}
+
+// BotsOf returns the names of the ladder bots that addr owns, in name
+// order: no-code bots it created and coded bots it deployed. Test bots are
+// left out. Other apps can call it to check that someone plays Realm Rumble,
+// for example to award a stamp or a badge of their own.
+func BotsOf(addr address) []string {
+	var out []string
+	bots.Iterate("", "", func(_ string, v any) bool {
+		if e := v.(*Entry); e.Owner == addr && e.Kind != KindTest {
+			out = append(out, e.Name)
+		}
+		return false
+	})
+	return out
+}
+
+// HasPlayed reports whether addr owns a ladder bot that has played at least
+// one finished match. It is the check other apps should use for "has really
+// played", since creating a bot alone costs nothing but a signature.
+func HasPlayed(addr address) bool {
+	played := false
+	bots.Iterate("", "", func(_ string, v any) bool {
+		e := v.(*Entry)
+		if e.Owner == addr && e.Kind != KindTest && e.Wins+e.Losses+e.Draw > 0 {
+			played = true
+			return true
+		}
+		return false
+	})
+	return played
 }
 
 func mustBot(name string) *Entry {
