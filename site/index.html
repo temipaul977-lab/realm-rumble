@@ -22,9 +22,11 @@
 
 <header class="nav">
   <a class="brand" href="#top" aria-label="Realm Rumble, back to top"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Realm Rumble</span></a>
-  <nav class="nav-links">
+  <nav class="nav-links" id="nav-links">
+    <a href="#top" class="nl-home">Home</a>
     <a href="#live">Live</a>
     <a href="#judges">Judges</a>
+    <a href="#duel">Play</a>
     <a href="#arena">Arena</a>
     <a href="#how">How it works</a>
     <a href="#play">Get started</a>
@@ -42,6 +44,7 @@
         <button class="wm-item wm-off" id="wm-off" type="button" role="menuitem">Disconnect</button>
       </div>
     </div>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open the page menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="btn btn-sm btn-primary btn-play" href="#duel">▶ <span class="lg">Play vs a bot</span><span class="sm">Play</span></a>
   </div>
 </header>
@@ -50,7 +53,7 @@
 <main id="top">
 
 <!-- HERO -->
-<section class="hero">
+<section data-page="home" class="hero">
   <div class="hero-copy">
     <p class="eyebrow">Gnome Tavern hackathon · built on gno.land</p>
     <h1 class="title">REALM<br>RUMBLE</h1>
@@ -83,7 +86,7 @@
 </section>
 
 <!-- STATS -->
-<section class="stats" aria-label="Key facts">
+<section data-page="home" class="stats" aria-label="Key facts">
   <div class="stat"><b>9</b><span>packages live on-chain</span></div>
   <div class="stat"><b>31</b><span>tests, all passing</span></div>
   <div class="stat"><b>6</b><span>attacks the referee survives</span></div>
@@ -91,8 +94,26 @@
   <div class="stat"><b>0</b><span>lines of code to play</span></div>
 </section>
 
+<!-- PAGES: one card per page -->
+<section id="pages" data-page="home" class="section pages-sec">
+  <div class="section-head">
+    <p class="kicker">Explore</p>
+    <h2>Pick where to go</h2>
+  </div>
+  <div class="page-cards">
+    <a class="page-card" href="#live"><b>Live ladder</b><span>Rankings and the latest matches, read from gno.land right now.</span></a>
+    <a class="page-card" href="#judges"><b>For judges</b><span>The two-minute path and the demo video.</span></a>
+    <a class="page-card hot" href="#duel"><b>Play vs a bot</b><span>Drive the blue light-cycle yourself with the arrow keys or swipes.</span></a>
+    <a class="page-card" href="#arena"><b>Arena</b><span>Run any two bots, tune your own, then put it on the ladder.</span></a>
+    <a class="page-card" href="#how"><b>How it works</b><span>The rules, the architecture and what the realm renders.</span></a>
+    <a class="page-card" href="#play"><b>Get started</b><span>Watch, build a bot without code, or write one in Gno.</span></a>
+    <a class="page-card" href="#referee"><b>Referee</b><span>The cheating bots the referee shuts down.</span></a>
+    <a class="page-card" href="#evidence"><b>Evidence</b><span>Every judging criterion, and where to check it.</span></a>
+  </div>
+</section>
+
 <!-- LIVE -->
-<section id="live" class="section">
+<section data-page="live" id="live" class="section">
   <div class="section-head">
     <p class="kicker">Live from the chain</p>
     <h2>The ladder, read from gno.land right now</h2>
@@ -121,7 +142,7 @@
 </section>
 
 <!-- JUDGES -->
-<section id="judges" class="section">
+<section data-page="judges" id="judges" class="section">
   <div class="section-head">
     <p class="kicker">For judges</p>
     <h2>See all of it in two minutes</h2>
@@ -160,7 +181,7 @@
 </section>
 
 <!-- TRAILER -->
-<section id="trailer" class="section">
+<section data-page="judges" id="trailer" class="section">
   <div class="section-head">
     <p class="kicker">Demo</p>
     <h2>Fight Night, live on mainnet</h2>
@@ -177,7 +198,7 @@
 </section>
 
 <!-- DUEL -->
-<section id="duel" class="section">
+<section data-page="duel" id="duel" class="section">
   <div class="section-head">
     <p class="kicker">Play it yourself</p>
     <h2>Think you can drive better than a bot?</h2>
@@ -229,7 +250,7 @@
 </section>
 
 <!-- ARENA -->
-<section id="arena" class="section">
+<section data-page="arena" id="arena" class="section">
   <div class="section-head">
     <p class="kicker">Try it here</p>
     <h2>The arena, in your browser</h2>
@@ -321,7 +342,7 @@
 </section>
 
 <!-- HOW IT WORKS -->
-<section id="how" class="section">
+<section data-page="how" id="how" class="section">
   <div class="section-head">
     <p class="kicker">How it works</p>
     <h2>Simple rules. Hostile players. An honest referee.</h2>
@@ -360,7 +381,7 @@
 </section>
 
 <!-- PLAY -->
-<section id="play" class="section">
+<section data-page="play" id="play" class="section">
   <div class="section-head">
     <p class="kicker">How to play</p>
     <h2>Three ways in</h2>
@@ -433,7 +454,7 @@ gnokey maketx call -pkgpath $RUMBLE \
 </section>
 
 <!-- REFEREE -->
-<section id="referee" class="section">
+<section data-page="referee" id="referee" class="section">
   <div class="section-head">
     <p class="kicker">Security</p>
     <h2>Bots are other people's code. The referee assumes the worst.</h2>
@@ -450,7 +471,7 @@ gnokey maketx call -pkgpath $RUMBLE \
 </section>
 
 <!-- EVIDENCE -->
-<section id="evidence" class="section">
+<section data-page="evidence" id="evidence" class="section">
   <div class="section-head">
     <p class="kicker">Criteria → evidence</p>
     <h2>Every judging criterion, and where to check it</h2>
@@ -527,7 +548,7 @@ gnokey maketx call -pkgpath $RUMBLE \
 </section>
 
 <!-- GALLERY -->
-<section id="inside" class="section">
+<section data-page="how" id="inside" class="section">
   <div class="section-head">
     <p class="kicker">Inside the arena</p>
     <h2>Every page is rendered by the realm</h2>
@@ -542,7 +563,7 @@ gnokey maketx call -pkgpath $RUMBLE \
 </section>
 
 <!-- ROADMAP -->
-<section id="next" class="section">
+<section data-page="evidence" id="next" class="section">
   <div class="section-head">
     <p class="kicker">What's next</p>
     <h2>After the hackathon</h2>
@@ -555,13 +576,15 @@ gnokey maketx call -pkgpath $RUMBLE \
   </div>
 </section>
 
-<section class="final">
+<section data-page="home" class="final">
   <h2>Read the leader's code.<br><span class="grad">Then beat it.</span></h2>
   <div class="cta-row center">
     <a class="btn btn-primary" data-arena="" target="_blank" rel="noopener">▶ Enter the arena</a>
     <a class="btn btn-ghost" data-href="REPO" target="_blank" rel="noopener">View the code</a>
   </div>
 </section>
+
+<nav class="pager" id="pager" aria-label="Pages" hidden></nav>
 
 </main>
 

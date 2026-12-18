@@ -234,7 +234,7 @@
     $("ar-chain").hidden = false;
     arena.load(m);
     arena.play();
-    $("arena").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    goTo("arena");
   }
   function updateBlurb() {
     const fa = FIGHTERS[selA.value], fb = FIGHTERS[selB.value];
@@ -318,7 +318,7 @@
         selB.value = side === 0 ? b.dataset.o : "you";
         updateBlurb();
         runMatch(BigInt(b.dataset.seed));
-        document.getElementById("arena").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        goTo("arena");
       }));
     }, 30);
   });
@@ -506,7 +506,7 @@
     selA.value = "hunter"; selB.value = "liar";
     updateBlurb();
     runMatch(randSeed());
-    $("arena").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    goTo("arena");
   });
 
   // ---------- trailer ----------
@@ -694,61 +694,122 @@
   // ---------- agents: fill in the package path ----------
   document.querySelectorAll(".pk").forEach((el) => (el.textContent = RR.PKG_PATH));
 
-  // ---------- in-page links: each section starts right under the header ----------
+  // ---------- pages: each menu item shows its own page ----------
+  // The site is one document; a page is the set of sections with the same
+  // data-page. Links stay plain #ids (#arena, #trailer…), so every old link
+  // still works: it opens the page that holds that section.
   const root = document.documentElement;
   const navBar = document.querySelector(".nav");
   const navH = () => navBar.getBoundingClientRect().height;
   const setNavH = () => root.style.setProperty("--nav-h", Math.ceil(navH()) + "px");
   setNavH();
   window.addEventListener("resize", setNavH);
-  function landOn(id, smooth) {
-    const el = id === "top" ? document.body : document.getElementById(id);
-    if (!el) return false;
-    const y = id === "top" ? 0 : el.getBoundingClientRect().top + window.scrollY - navH();
-    window.scrollTo({ top: Math.max(0, Math.ceil(y)), behavior: smooth ? "smooth" : "auto" });
-    return true;
+  const PAGES = [
+    ["home", "top", "Home"], ["live", "live", "Live ladder"], ["judges", "judges", "For judges"],
+    ["duel", "duel", "Play vs a bot"], ["arena", "arena", "Arena"], ["how", "how", "How it works"],
+    ["play", "play", "Get started"], ["referee", "referee", "Referee"], ["evidence", "evidence", "Evidence"],
+  ];
+  const parts = [...document.querySelectorAll("main [data-page]")];
+  const baseTitle = document.title;
+  let page = null;
+  function pageOf(id) {
+    if (!id || id === "top") return "home";
+    const el = document.getElementById(id);
+    const sec = el && el.closest("[data-page]");
+    return sec ? sec.dataset.page : null;
   }
-  // content above (the live ladder, fonts, images) can still be growing while
-  // we scroll, so check where the section ended up and settle it exactly
+  function showPage(p) {
+    if (p === page) return;
+    page = p;
+    let firstSeen = false;
+    parts.forEach((el) => {
+      el.hidden = el.dataset.page !== p;
+      el.classList.toggle("page-first", !el.hidden && !firstSeen);
+      if (!el.hidden) firstSeen = true;
+    });
+    const i = PAGES.findIndex((x) => x[0] === p);
+    document.querySelectorAll("#nav-links a").forEach((a) => {
+      const on = (pageOf(a.getAttribute("href").slice(1)) || "") === p;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.title = p === "home" ? baseTitle : PAGES[i][2] + " · Realm Rumble";
+    // a pager at the bottom: back home, and on to the next page
+    const pager = $("pager");
+    if (p === "home") { pager.hidden = true; pager.innerHTML = ""; }
+    else {
+      const prev = PAGES[i - 1], next = PAGES[i + 1];
+      pager.innerHTML =
+        '<a class="pg pg-prev" href="#' + prev[1] + '">← ' + prev[2] + "</a>" +
+        (next ? '<a class="pg pg-next" href="#' + next[1] + '">' + next[2] + " →</a>" : '<a class="pg pg-next" href="#top">Home →</a>');
+      pager.hidden = false;
+    }
+    // boards drawn while hidden had no size: let them measure again
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  }
+  function landOn(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - navH();
+    window.scrollTo({ top: Math.max(0, Math.ceil(y)), behavior: "auto" });
+  }
   let settleTimer = null;
-  function settle(id, first, tries) {
+  function settle(id) {
     clearTimeout(settleTimer);
     let n = 0;
     const check = () => {
       const el = document.getElementById(id);
       if (!el) return;
       const off = el.getBoundingClientRect().top - navH();
-      if (off > 0.5 || off < -2) landOn(id, false);
-      if (++n < tries) settleTimer = setTimeout(check, 400);
+      if (off > 0.5 || off < -2) landOn(id);
+      if (++n < 6) settleTimer = setTimeout(check, 300);
     };
-    settleTimer = setTimeout(check, first);
+    settleTimer = setTimeout(check, 200);
   }
   const stopSettle = () => clearTimeout(settleTimer);
   window.addEventListener("wheel", stopSettle, { passive: true });
   window.addEventListener("touchstart", stopSettle, { passive: true });
   window.addEventListener("keydown", stopSettle);
+  // open the page that holds #id; the top of the page, or the section itself
+  // when it sits further down the page (like #trailer on the judges page)
+  function goTo(id, push = true) {
+    const p = pageOf(id);
+    if (!p) return false;
+    closeMenu();
+    showPage(p);
+    const first = parts.find((el) => el.dataset.page === p);
+    const atTop = id === "top" || (first && first.id === id) || (p === "home" && id !== "pages");
+    root.style.scrollBehavior = "auto";
+    if (atTop) { window.scrollTo({ top: 0, behavior: "auto" }); stopSettle(); }
+    else { landOn(id); settle(id); }
+    requestAnimationFrame(() => { root.style.scrollBehavior = ""; });
+    const want = id === "top" ? location.pathname + location.search : "#" + id;
+    if (push && (id === "top" ? location.hash !== "" : location.hash !== "#" + id)) history.pushState(null, "", want);
+    return true;
+  }
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const id = decodeURIComponent(a.getAttribute("href").slice(1));
-    if (!id || !landOn(id, true)) return;
-    e.preventDefault();
-    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-    if (id !== "top") settle(id, 900, 3);
+    if (id && goTo(id)) e.preventDefault();
   });
-  // opened with a #section link (or reloaded on one): the browser may put the
-  // page back where it was before, so go to the section ourselves
+  const fromHash = () => goTo(decodeURIComponent(location.hash.slice(1)) || "top", false);
+  window.addEventListener("popstate", fromHash);
+  window.addEventListener("hashchange", fromHash);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  if (location.hash.length > 1) {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (document.getElementById(id)) {
-      root.style.scrollBehavior = "auto";
-      landOn(id, false);
-      settle(id, 150, 12);
-      window.addEventListener("load", () => { landOn(id, false); settle(id, 150, 8); });
-      setTimeout(() => { root.style.scrollBehavior = ""; }, 4000);
-    }
-  }
+  fromHash();
+  if (location.hash.length > 1) window.addEventListener("load", () => fromHash());
+
+  // phone menu: the same links, opened from the ☰ button
+  function closeMenu() { navBar.classList.remove("menu-open"); $("menu-btn").setAttribute("aria-expanded", "false"); }
+  $("menu-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !navBar.classList.contains("menu-open");
+    navBar.classList.toggle("menu-open", open);
+    $("menu-btn").setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#nav-links")) closeMenu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
   // ---------- go ----------
   // Bring back the bot this browser put on the ladder, so it can play after a reload.
